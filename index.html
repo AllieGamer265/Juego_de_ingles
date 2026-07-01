@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>English Fun - Aprende Inglés</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center;padding:10px}
+#app{background:rgba(255,255,255,0.95);border-radius:20px;padding:16px;max-width:700px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,0.25);position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+h1{text-align:center;color:#5a2d82;font-size:1.6em;margin-bottom:6px}
+h1 span{display:inline-block;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.subtitle{text-align:center;color:#888;margin-bottom:14px;font-size:0.9em}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.menu-card{background:linear-gradient(145deg,#fff,#f0e6ff);border-radius:18px;padding:20px 10px;text-align:center;cursor:pointer;transition:all 0.25s;border:3px solid transparent;box-shadow:0 4px 12px rgba(0,0,0,0.06);touch-action:manipulation}
+.menu-card:active{transform:scale(0.96);border-color:#764ba2}
+.menu-card .icon{font-size:40px;display:block;margin-bottom:8px}
+.menu-card .name{font-size:1em;font-weight:700;color:#5a2d82;display:block}
+.menu-card .desc{font-size:0.75em;color:#999;margin-top:4px;display:block}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-shrink:0}
+.btn-back{background:#f0e6ff;border:none;padding:10px 18px;border-radius:50px;font-size:0.9em;cursor:pointer;color:#5a2d82;font-weight:600;transition:all 0.2s;touch-action:manipulation;min-height:44px}
+.btn-back:active{background:#e0d0f5;transform:scale(0.96)}
+.stars{font-size:1.1em;color:#ffc107;white-space:nowrap}
+.screen{display:none;flex-direction:column;flex:1}
+.screen.active{display:flex;animation:fadeIn 0.25s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.screen-scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+
+/* Vocab */
+.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.cat-btn{background:linear-gradient(145deg,#fff,#f8f4ff);border:3px solid #e0d0f5;border-radius:14px;padding:12px 6px;font-size:0.85em;cursor:pointer;font-weight:600;color:#5a2d82;transition:all 0.2s;touch-action:manipulation;min-height:60px}
+.cat-btn:active{background:#f0e6ff;border-color:#764ba2;transform:scale(0.96)}
+.cat-btn .emoji{font-size:24px;display:block;margin-bottom:4px}
+.cat-btn.selected{border-color:#764ba2;background:#e0d0f5}
+.vocab-card{background:linear-gradient(145deg,#faf5ff,#f0e6ff);border-radius:22px;padding:24px 16px;text-align:center;margin:12px 0;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vocab-card .word-emoji{font-size:52px;margin-bottom:8px}
+.vocab-card .word-en{font-size:1.7em;font-weight:700;color:#5a2d82}
+.vocab-card .word-es{font-size:1em;color:#888;margin-top:4px}
+.vocab-nav{display:flex;justify-content:center;gap:12px;margin:8px 0}
+.vocab-nav button{background:#f0e6ff;border:none;width:48px;height:48px;border-radius:50%;font-size:1.2em;cursor:pointer;transition:all 0.2s;touch-action:manipulation}
+.vocab-nav button:active{background:#e0d0f5;transform:scale(0.9)}
+.btn-play{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:14px 30px;border-radius:50px;font-size:1em;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:8px;touch-action:manipulation;min-height:48px;width:100%;max-width:280px}
+.btn-play:active{transform:scale(0.97);box-shadow:0 4px 15px rgba(118,75,162,0.3)}
+
+/* Quiz */
+.quiz-header{display:flex;justify-content:space-between;margin-bottom:12px;font-weight:600;color:#5a2d82;font-size:0.95em;flex-shrink:0}
+.quiz-question{text-align:center;font-size:1.15em;margin:16px 0;color:#333;line-height:1.4}
+.quiz-emoji{font-size:50px;display:block;margin-bottom:8px}
+.quiz-options{display:grid;gap:10px}
+.quiz-opt{background:#f8f4ff;border:3px solid #e0d0f5;border-radius:14px;padding:16px 12px;font-size:1.05em;cursor:pointer;transition:all 0.2s;font-weight:500;touch-action:manipulation;min-height:52px;display:flex;align-items:center;justify-content:center}
+.quiz-opt:active{background:#f0e6ff;border-color:#764ba2;transform:scale(0.98)}
+.quiz-opt.correct{background:#d4edda;border-color:#28a745;color:#155724;pointer-events:none}
+.quiz-opt.wrong{background:#f8d7da;border-color:#dc3545;color:#721c24;pointer-events:none}
+.quiz-opt.disabled{pointer-events:none;opacity:0.6}
+.quiz-result{text-align:center;padding:20px 10px;font-size:1.2em;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.quiz-result .big{font-size:56px;display:block;margin-bottom:10px}
+
+/* Memory */
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px auto;max-width:380px;width:100%}
+.memory-card{aspect-ratio:1;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.6em;cursor:pointer;transition:all 0.35s;box-shadow:0 3px 8px rgba(0,0,0,0.1);border:3px solid transparent;user-select:none;touch-action:manipulation}
+.memory-card:not(.flipped):not(.matched):active{transform:scale(0.95)}
+.memory-card.flipped{background:#fff;border-color:#764ba2}
+.memory-card.matched{background:#d4edda;border-color:#28a745;cursor:default;opacity:0.7;transform:scale(0.95)}
+.memory-card .card-text{color:#5a2d82;font-size:clamp(0.5em,2.5vw,0.65em);font-weight:700;text-align:center;line-height:1.15;word-break:break-word;padding:2px}
+.memory-card .card-emoji{font-size:clamp(1em,5vw,1.4em)}
+.memory-info{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-weight:600;color:#5a2d82;font-size:0.9em;flex-shrink:0}
+
+/* Sentences */
+.sentence-es{background:#f0e6ff;border-radius:14px;padding:16px;text-align:center;font-size:1.15em;color:#5a2d82;margin:12px 0;line-height:1.4;font-weight:600;flex-shrink:0}
+.sentence-build{min-height:52px;background:#faf5ff;border:3px dashed #e0d0f5;border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.sentence-build .word-chip{background:#e0d0f5;padding:10px 18px;border-radius:10px;font-weight:600;color:#5a2d82;cursor:pointer;font-size:0.95em;transition:all 0.15s;touch-action:manipulation;min-height:42px;display:flex;align-items:center}
+.sentence-build .word-chip:active{background:#d0b8e8;transform:scale(0.95)}
+.word-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.word-pool .word-pill{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;cursor:pointer;font-size:0.95em;transition:all 0.15s;border:none;touch-action:manipulation;min-height:46px;display:flex;align-items:center}
+.word-pool .word-pill:active{transform:scale(0.95);box-shadow:0 3px 10px rgba(118,75,162,0.3)}
+.word-pool .word-pill.used{opacity:0.25;pointer-events:none}
+.btn-check{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:14px 30px;border-radius:50px;font-size:1em;font-weight:700;cursor:pointer;transition:all 0.2s;display:block;margin:12px auto 0;touch-action:manipulation;min-height:48px;width:100%;max-width:280px}
+.btn-check:active{transform:scale(0.97);box-shadow:0 4px 15px rgba(118,75,162,0.3)}
+
+/* Feedback */
+.feedback{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:#fff;padding:32px 24px;border-radius:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3);z-index:100;transition:all 0.35s;width:88%;max-width:340px}
+.feedback.show{transform:translate(-50%,-50%) scale(1)}
+.feedback .fb-emoji{font-size:60px;display:block;margin-bottom:8px}
+.feedback .fb-text{font-size:1.35em;font-weight:700;color:#5a2d82;margin-bottom:6px}
+.feedback .fb-sub{color:#888;font-size:0.9em;margin-bottom:14px}
+.feedback button{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:12px 32px;border-radius:50px;font-size:1em;font-weight:600;cursor:pointer;touch-action:manipulation;min-height:46px;width:100%}
+.feedback button:active{transform:scale(0.97)}
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:99;display:none}
+.overlay.show{display:block}
+
+/* Stars bar */
+.stars-bar{display:flex;gap:4px;justify-content:center;margin-bottom:12px;flex-wrap:wrap;padding:0 4px}
+.stars-bar .star{font-size:22px;opacity:0.2;transition:all 0.4s}
+.stars-bar .star.active{opacity:1;animation:popStar 0.4s}
+@keyframes popStar{0%{transform:scale(0)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* === Hangman === */
+.hm-art{font-size:72px;text-align:center;margin:8px 0;min-height:80px}
+.hm-status{text-align:center;font-size:1em;color:#5a2d82;font-weight:600;margin-bottom:4px}
+.hm-word{text-align:center;font-size:2em;font-weight:700;color:#5a2d82;letter-spacing:12px;margin:12px 0;font-family:'Courier New',monospace;min-height:60px}
+.hm-hint{text-align:center;color:#888;font-size:0.95em;margin-bottom:6px}
+.hm-wrong{text-align:center;color:#dc3545;font-size:0.9em;margin-bottom:8px;min-height:24px}
+.letter-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0;max-width:400px;margin-left:auto;margin-right:auto}
+.letter-btn{width:38px;height:38px;border-radius:8px;border:2px solid #e0d0f5;background:#f8f4ff;font-size:0.9em;font-weight:700;color:#5a2d82;cursor:pointer;transition:all 0.15s;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
+.letter-btn:active{transform:scale(0.92)}
+.letter-btn.used{opacity:0.3;pointer-events:none;border-color:#ddd}
+.letter-btn.wrong{background:#f8d7da;border-color:#dc3545;color:#dc3545}
+.letter-btn.correct{background:#d4edda;border-color:#28a745;color:#28a745}
+
+/* === Scramble === */
+.sc-hint{text-align:center;font-size:1.1em;color:#888;margin:12px 0 6px}
+.sc-word{text-align:center;font-size:2.2em;font-weight:700;color:#5a2d82;letter-spacing:8px;margin:16px 0;font-family:'Courier New',monospace}
+.sc-input{display:block;width:100%;max-width:300px;margin:12px auto;padding:14px 18px;border:3px solid #e0d0f5;border-radius:14px;font-size:1.15em;text-align:center;color:#5a2d82;font-weight:600;outline:none;background:#faf5ff}
+.sc-input:focus{border-color:#764ba2;box-shadow:0 0 0 3px rgba(118,75,162,0.15)}
+.sc-score{text-align:center;font-size:1.1em;color:#5a2d82;font-weight:600;margin-top:10px}
+
+/* === Typing === */
+.ty-score{text-align:center;font-size:1.1em;color:#5a2d82;font-weight:600;margin-bottom:4px}
+.ty-timer{text-align:center;font-size:2em;color:#5a2d82;font-weight:700;margin:6px 0}
+.ty-timer.warning{color:#dc3545;animation:pulse 0.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.ty-word{text-align:center;font-size:1.8em;font-weight:700;color:#5a2d82;margin:10px 0}
+.ty-emoji{text-align:center;font-size:60px;margin:8px 0}
+.ty-input{display:block;width:100%;max-width:300px;margin:12px auto;padding:14px 18px;border:3px solid #e0d0f5;border-radius:14px;font-size:1.15em;text-align:center;color:#5a2d82;font-weight:600;outline:none;background:#faf5ff}
+.ty-input:focus{border-color:#764ba2;box-shadow:0 0 0 3px rgba(118,75,162,0.15)}
+.ty-bar{border-radius:10px;overflow:hidden;height:8px;background:#eee;margin:8px 0;max-width:300px;margin-left:auto;margin-right:auto}
+.ty-bar-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);transition:width 0.3s;border-radius:10px}
+.ty-bar-fill.warning{background:linear-gradient(90deg,#ffc107,#dc3545)}
+
+/* === True/False === */
+.tf-word{text-align:center;font-size:60px;margin:10px 0}
+.tf-statement{background:#f0e6ff;border-radius:16px;padding:20px 16px;text-align:center;font-size:1.3em;color:#5a2d82;font-weight:600;margin:16px 0;line-height:1.4}
+.tf-btns{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.tf-btn{padding:18px 24px;border-radius:16px;border:none;font-size:1.15em;font-weight:700;cursor:pointer;transition:all 0.2s;touch-action:manipulation;min-height:60px;flex:1;max-width:200px}
+.tf-btn:active{transform:scale(0.95)}
+.tf-true{background:#d4edda;color:#155724;border:3px solid #28a745}
+.tf-false{background:#f8d7da;color:#721c24;border:3px solid #dc3545}
+.tf-btn:disabled{opacity:0.5;pointer-events:none}
+
+/* === Missing Letter === */
+.ml-word{text-align:center;font-size:2.4em;font-weight:700;color:#5a2d82;letter-spacing:8px;margin:16px 0;font-family:'Courier New',monospace;min-height:60px}
+.ml-word .blank{display:inline-block;width:50px;border-bottom:4px solid #5a2d82;margin:0 4px;color:#764ba2;font-weight:700}
+.ml-emoji{text-align:center;font-size:60px;margin:8px 0}
+.ml-hint{text-align:center;color:#888;font-size:1.05em;margin-bottom:12px}
+.ml-options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.ml-opt{width:56px;height:56px;border-radius:14px;border:3px solid #e0d0f5;background:#f8f4ff;font-size:1.5em;font-weight:700;color:#5a2d82;cursor:pointer;transition:all 0.15s;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
+.ml-opt:active{transform:scale(0.9);background:#f0e6ff;border-color:#764ba2}
+.ml-opt.correct{background:#d4edda;border-color:#28a745;color:#155724;pointer-events:none}
+.ml-opt.wrong{background:#f8d7da;border-color:#dc3545;color:#721c24;pointer-events:none}
+.ml-opt:disabled{opacity:0.5;pointer-events:none}
+
+/* === Word Bop === */
+.wb-area{position:relative;width:100%;max-width:400px;min-height:320px;margin:10px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.wb-card{background:linear-gradient(145deg,#fff,#f0e6ff);border:3px solid #e0d0f5;border-radius:16px;padding:18px 14px;font-size:1.15em;font-weight:700;color:#5a2d82;cursor:pointer;transition:all 0.2s;touch-action:manipulation;min-width:120px;text-align:center;animation:wbAppear 0.35s;min-height:60px;display:flex;align-items:center;justify-content:center}
+.wb-card:active{transform:scale(0.92);border-color:#764ba2}
+.wb-card.correct{background:#d4edda;border-color:#28a745;color:#155724;pointer-events:none}
+.wb-card.wrong{background:#f8d7da;border-color:#dc3545;color:#721c24;pointer-events:none;opacity:0.6}
+.wb-card.fade{opacity:0.3;pointer-events:none}
+@keyframes wbAppear{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+.wb-target{text-align:center;font-size:1.4em;color:#5a2d82;font-weight:600;margin:8px 0}
+
+/* === Letter Race === */
+.lr-area{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.lr-word{font-size:2em;font-weight:700;color:#5a2d82;text-align:center}
+.lr-emoji{font-size:70px;text-align:center}
+.lr-input{width:70px;height:70px;border:3px solid #e0d0f5;border-radius:16px;font-size:2em;text-align:center;color:#5a2d82;font-weight:700;outline:none;background:#faf5ff;text-transform:uppercase}
+.lr-input:focus{border-color:#764ba2;box-shadow:0 0 0 3px rgba(118,75,162,0.15)}
+.lr-timer{font-size:2.5em;font-weight:700;color:#5a2d82;text-align:center}
+.lr-timer.warning{color:#dc3545;animation:pulse 0.5s infinite}
+.lr-score{font-size:1.2em;font-weight:600;color:#5a2d82;text-align:center}
+.lr-progress{color:#888;font-size:0.9em;text-align:center}
+
+/* === Sentence Cards === */
+.sc-area{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;width:100%}
+.sc-card{background:linear-gradient(145deg,#fff,#f0e6ff);border:3px solid #e0d0f5;border-radius:14px;padding:14px 20px;font-size:1.1em;font-weight:600;color:#5a2d82;cursor:pointer;transition:all 0.2s;touch-action:manipulation;min-height:50px;display:flex;align-items:center;justify-content:center}
+.sc-card:active{transform:scale(0.95);border-color:#764ba2}
+.sc-card.used{opacity:0.25;pointer-events:none;border-color:#ccc}
+.sc-card.wrong{animation:scShake 0.4s;border-color:#dc3545;background:#f8d7da}
+@keyframes scShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.sc-sentence{background:#f0e6ff;border-radius:14px;padding:18px;text-align:center;font-size:1.15em;color:#5a2d82;margin:8px 0;line-height:1.4;font-weight:600;width:100%}
+.sc-build{min-height:52px;background:#faf5ff;border:3px dashed #e0d0f5;border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0;width:100%}
+.sc-build .sc-placed{background:#d4edda;border:2px solid #28a745;padding:8px 16px;border-radius:10px;font-weight:600;color:#155724;font-size:0.95em}
+.sc-lives{font-size:1.2em;text-align:center;margin:6px 0}
+.sc-score{font-size:1.1em;font-weight:600;color:#5a2d82;text-align:center}
+
+/* === Pista Machine === */
+.machine-box{background:linear-gradient(145deg,#2d1b4e,#5a2d82);border-radius:24px;padding:20px;text-align:center;width:100%;max-width:340px;margin:10px auto;box-shadow:0 8px 25px rgba(90,45,130,0.3);border:3px solid #764ba2}
+.machine-title{color:#ffd700;font-size:1.3em;font-weight:700;margin-bottom:4px}
+.machine-sub{color:#c8a8e0;font-size:0.8em;margin-bottom:14px}
+.machine-slots{display:flex;gap:8px;justify-content:center;margin:10px 0;perspective:500px}
+.machine-slot{width:80px;height:90px;background:linear-gradient(145deg,#fff,#f0e6ff);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:2.5em;border:3px solid #ffd700;box-shadow:0 4px 12px rgba(0,0,0,0.2);transition:all 0.15s}
+.machine-slot.spinning{animation:slotSpin 0.1s infinite;border-color:#ffd700}
+@keyframes slotSpin{0%{transform:translateY(-3px)}25%{transform:translateY(3px)}50%{transform:translateY(-3px)}75%{transform:translateY(3px)}100%{transform:translateY(0)}}
+.machine-slot.land{animation:slotLand 0.3s}
+@keyframes slotLand{0%{transform:scale(1.3)}50%{transform:scale(0.9)}100%{transform:scale(1)}}
+.machine-cost{color:#ffd700;font-size:1.1em;font-weight:600;margin:8px 0}
+.machine-btn{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#5a2d82;border:none;padding:14px 40px;border-radius:50px;font-size:1.1em;font-weight:700;cursor:pointer;transition:all 0.2s;touch-action:manipulation;min-height:50px;box-shadow:0 4px 15px rgba(255,215,0,0.3)}
+.machine-btn:active{transform:scale(0.95)}
+.machine-btn:disabled{opacity:0.5;pointer-events:none}
+.machine-result{color:#fff;font-size:1em;margin-top:10px;min-height:30px;font-weight:500}
+.machine-inventory{background:rgba(255,255,255,0.1);border-radius:12px;padding:10px;margin-top:12px}
+.machine-inv-title{color:#c8a8e0;font-size:0.8em;margin-bottom:6px}
+.machine-inv-items{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.inv-pista{background:rgba(255,215,0,0.2);border:1px solid #ffd700;border-radius:8px;padding:4px 10px;font-size:0.8em;color:#ffd700;display:inline-flex;align-items:center;gap:4px}
+
+/* === Listen === */
+.ls-area{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.ls-emoji{font-size:70px;text-align:center}
+.ls-hint{text-align:center;color:#888;font-size:1.05em}
+.ls-playbtn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;width:64px;height:64px;border-radius:50%;font-size:1.8em;cursor:pointer;transition:all 0.2s;touch-action:manipulation;display:flex;align-items:center;justify-content:center;margin:4px auto;box-shadow:0 4px 12px rgba(118,75,162,0.2)}
+.ls-playbtn:active{transform:scale(0.9)}
+.ls-input{display:block;width:100%;max-width:300px;padding:14px 18px;border:3px solid #e0d0f5;border-radius:14px;font-size:1.15em;text-align:center;color:#5a2d82;font-weight:600;outline:none;background:#faf5ff}
+.ls-input:focus{border-color:#764ba2;box-shadow:0 0 0 3px rgba(118,75,162,0.15)}
+.ls-score{font-size:1.1em;font-weight:600;color:#5a2d82;text-align:center}
+.ls-progress{color:#888;font-size:0.9em;text-align:center}
+
+/* Pista badge in menu */
+.pista-bar{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pista-badge{background:linear-gradient(135deg,#2d1b4e,#5a2d82);padding:6px 14px;border-radius:50px;font-size:0.85em;color:#ffd700;font-weight:600;cursor:pointer;transition:all 0.2s;border:2px solid #764ba2;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.pista-badge:active{transform:scale(0.95)}
+.pista-badge .count{background:#ffd700;color:#2d1b4e;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:0.8em;font-weight:700}
+.pista-btn{background:#ffd700;color:#5a2d82;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1em;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;justify-content:center;margin-left:6px;touch-action:manipulation}
+.pista-btn:active{transform:scale(0.9)}
+.pista-btn:disabled{opacity:0.3;pointer-events:none}
+
+/* === Opposites === */
+.op-word{text-align:center;font-size:1.5em;font-weight:700;color:#5a2d82;margin:6px 0}
+.op-emoji{text-align:center;font-size:60px;margin:6px 0}
+.op-options{display:grid;gap:10px;width:100%;max-width:320px;margin:10px auto}
+.op-opt{background:#f8f4ff;border:3px solid #e0d0f5;border-radius:14px;padding:16px 12px;font-size:1.1em;cursor:pointer;transition:all 0.2s;font-weight:600;touch-action:manipulation;min-height:52px;display:flex;align-items:center;justify-content:center;color:#5a2d82}
+.op-opt:active{transform:scale(0.97);border-color:#764ba2}
+.op-opt.correct{background:#d4edda;border-color:#28a745;color:#155724;pointer-events:none}
+.op-opt.wrong{background:#f8d7da;border-color:#dc3545;color:#721c24;pointer-events:none}
+.op-opt:disabled{opacity:0.5;pointer-events:none}
+
+/* === Word Chain === */
+.wc-area{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.wc-chain{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0;min-height:40px}
+.wc-link{background:linear-gradient(145deg,#f0e6ff,#e0d0f5);padding:8px 14px;border-radius:10px;font-weight:700;color:#5a2d82;font-size:0.95em}
+.wc-link:after{content:' → ';color:#764ba2;margin-left:6px}
+.wc-link:last-child:after{content:''}
+.wc-target{font-size:1.5em;font-weight:700;color:#764ba2;text-align:center;padding:10px;background:#faf5ff;border-radius:14px;border:3px dashed #e0d0f5;min-width:60px}
+.wc-input{display:block;width:100%;max-width:300px;padding:14px 18px;border:3px solid #e0d0f5;border-radius:14px;font-size:1.15em;text-align:center;color:#5a2d82;font-weight:600;outline:none;background:#faf5ff}
+.wc-input:focus{border-color:#764ba2;box-shadow:0 0 0 3px rgba(118,75,162,0.15)}
+.wc-score{font-size:1.2em;font-weight:600;color:#5a2d82;text-align:center}
+.wc-hint{color:#888;font-size:0.85em;text-align:center}
+
+/* Responsive */
+@media(max-width:380px){
+  html{font-size:15px}
+  #app{padding:12px;border-radius:16px}
+  .menu-grid{gap:8px}
+  .menu-card{padding:14px 8px}
+  .menu-card .icon{font-size:32px}
+  .category-grid{gap:8px}
+  .cat-btn{min-height:52px;padding:10px 4px;font-size:0.8em}
+  .cat-btn .emoji{font-size:20px}
+  .vocab-card{padding:18px 12px;min-height:130px}
+  .vocab-card .word-emoji{font-size:42px}
+  .vocab-card .word-en{font-size:1.4em}
+  .memory-grid{gap:6px;max-width:320px}
+  .memory-card{border-radius:8px}
+  .feedback{padding:24px 16px;width:92%}
+  .feedback .fb-emoji{font-size:48px}
+  .stars-bar .star{font-size:18px}
+  .letter-btn{width:34px;height:34px;font-size:0.8em}
+  .hm-word{font-size:1.5em;letter-spacing:8px}
+  .sc-word{font-size:1.6em;letter-spacing:6px}
+  .ty-word{font-size:1.4em}
+  .tf-statement{font-size:1.1em}
+}
+@media(min-width:381px)and(max-width:480px){
+  #app{padding:14px;border-radius:18px}
+  h1{font-size:1.5em}
+  .menu-card .icon{font-size:36px}
+  .vocab-card .word-emoji{font-size:48px}
+  .vocab-card .word-en{font-size:1.5em}
+  .memory-grid{gap:8px;max-width:350px}
+  .feedback{padding:28px 20px}
+}
+@media(min-width:481px){
+  body{padding:20px}
+  #app{padding:24px;border-radius:24px;min-height:auto}
+  h1{font-size:2em}
+  .menu-card{padding:24px 18px}
+  .menu-card .icon{font-size:48px}
+  .vocab-card{padding:28px;min-height:170px}
+  .vocab-card .word-emoji{font-size:60px}
+  .vocab-card .word-en{font-size:1.9em}
+  .memory-grid{gap:10px;max-width:420px}
+  .memory-card .card-text{font-size:0.6em}
+  .feedback{padding:36px}
+  .feedback .fb-emoji{font-size:68px}
+  .stars-bar .star{font-size:26px}
+  .btn-play,.btn-check{width:auto}
+  .cat-btn:hover{background:#f0e6ff;border-color:#764ba2;transform:scale(1.03)}
+  .menu-card:hover{transform:translateY(-3px);border-color:#764ba2;box-shadow:0 6px 20px rgba(118,75,162,0.15)}
+  .letter-btn:hover{background:#f0e6ff;border-color:#764ba2}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- MENU -->
+  <div id="screen-menu" class="screen active">
+    <h1><span>🌟</span> English Fun <span>🌟</span></h1>
+    <p class="subtitle">¡Aprende inglés jugando! 🎮</p>
+    <div class="stars-bar" id="menu-stars"></div>
+    <div class="menu-grid">
+      <div class="menu-card" onclick="showScreen('vocab')">
+        <span class="icon">📖</span>
+        <span class="name">Vocabulario</span>
+        <span class="desc">Palabras con imágenes</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('memory')">
+        <span class="icon">🧠</span>
+        <span class="name">Memorama</span>
+        <span class="desc">Encuentra los pares</span>
+      </div>
+      <div class="menu-card" onclick="startQuiz()">
+        <span class="icon">🏆</span>
+        <span class="name">Quiz</span>
+        <span class="desc">Preguntas divertidas</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('sentences')">
+        <span class="icon">🧩</span>
+        <span class="name">Oraciones</span>
+        <span class="desc">Ordena las palabras</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('hangman')">
+        <span class="icon">💀</span>
+        <span class="name">Ahorcado</span>
+        <span class="desc">Adivina la palabra</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('scramble')">
+        <span class="icon">🔀</span>
+        <span class="name">Desordenadas</span>
+        <span class="desc">Ordena las letras</span>
+      </div>
+      <div class="menu-card" onclick="startTyping()">
+        <span class="icon">⌨️</span>
+        <span class="name">Tipeo Rápido</span>
+        <span class="desc">Escribe la palabra</span>
+      </div>
+      <div class="menu-card" onclick="startTrueFalse()">
+        <span class="icon">✅</span>
+        <span class="name">Verdad/Falso</span>
+        <span class="desc">¿Es correcto?</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('missing')">
+        <span class="icon">🅰️</span>
+        <span class="name">Letra Faltante</span>
+        <span class="desc">Completa la palabra</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('wordbop')">
+        <span class="icon">🎯</span>
+        <span class="name">Golpea la Palabra</span>
+        <span class="desc">Toca la correcta</span>
+      </div>
+      <div class="menu-card" onclick="startLetterRace()">
+        <span class="icon">🔤</span>
+        <span class="name">Carrera de Letras</span>
+        <span class="desc">Primera letra rápido</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('machine')">
+        <span class="icon">🎰</span>
+        <span class="name">Máquina de Pistas</span>
+        <span class="desc">Gasta ⭐ y gana pistas</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('sentcard')">
+        <span class="icon">🃏</span>
+        <span class="name">Memorama Oraciones</span>
+        <span class="desc">Arma la oración tocando</span>
+      </div>
+      <div class="menu-card" onclick="startListenGame()">
+        <span class="icon">🔊</span>
+        <span class="name">Escucha y Escribe</span>
+        <span class="desc">Escribe lo que oyes</span>
+      </div>
+      <div class="menu-card" onclick="startOpposites()">
+        <span class="icon">⚡</span>
+        <span class="name">Ráfaga Opuestos</span>
+        <span class="desc">¿Cuál es el opuesto?</span>
+      </div>
+      <div class="menu-card" onclick="startWordChain()">
+        <span class="icon">🔗</span>
+        <span class="name">Cadena de Palabras</span>
+        <span class="desc">Sigue la cadena</span>
+      </div>
+    </div>
+    <div class="pista-bar">
+      <div class="pista-badge" onclick="showScreen('machine')">💡 Pistas <span class="count" id="pista-count">0</span></div>
+    </div>
+    <p style="text-align:center;margin-top:8px;color:#aaa;font-size:0.8em">⭐ Gana estrellas jugando ⭐</p>
+  </div>
+
+  <!-- VOCAB -->
+  <div id="screen-vocab" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="vocab-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">📖 Vocabulario</h2>
+    <p style="text-align:center;color:#999;font-size:0.9em;margin-bottom:10px">Elige una categoría</p>
+    <div class="screen-scroll">
+    <div class="category-grid" id="category-buttons"></div>
+    <div id="vocab-display" style="display:none">
+      <div class="vocab-card">
+        <span class="word-emoji" id="v-emoji">🐕</span>
+        <span class="word-en" id="v-en">dog</span>
+        <span class="word-es" id="v-es">perro</span>
+      </div>
+      <div class="vocab-nav">
+        <button onclick="prevWord()">◀</button>
+        <button onclick="nextWord()">▶</button>
+      </div>
+      <div style="text-align:center">
+        <button class="btn-play" onclick="startVocabQuiz()">🎯 ¡Practicar!</button>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitQuiz()">← Salir</button>
+      <span class="stars" id="quiz-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82" id="quiz-title">🏆 Quiz</h2>
+    <div id="quiz-area" class="screen-scroll">
+      <div class="quiz-header">
+        <span id="quiz-progress">1 / 5</span>
+        <span id="quiz-score">✅ 0</span>
+      </div>
+      <div id="quiz-content"></div>
+    </div>
+  </div>
+
+  <!-- MEMORY -->
+  <div id="screen-memory" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="memory-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🧠 Memorama</h2>
+    <div class="memory-info">
+      <span id="memory-moves">Movimientos: 0</span>
+      <span id="memory-pairs">Pares: 0/6</span>
+    </div>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+    <div class="memory-grid" id="memory-grid"></div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn-play" onclick="initMemory()">🔄 Nuevo juego</button>
+    </div>
+    </div>
+  </div>
+
+  <!-- SENTENCES -->
+  <div id="screen-sentences" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="sentence-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🧩 Ordena la Oración</h2>
+    <p style="text-align:center;color:#999;font-size:0.9em">Arma la oración en inglés</p>
+    <div id="sentence-content" class="screen-scroll">
+      <div class="sentence-es" id="sentence-hint"></div>
+      <div class="sentence-build" id="sentence-build"></div>
+      <div class="word-pool" id="word-pool"></div>
+      <button class="btn-check" onclick="checkSentence()">✅ Verificar</button>
+      <div style="text-align:center;margin-top:10px">
+        <button class="btn-play" onclick="loadSentence()">🔄 Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HANGMAN -->
+  <div id="screen-hangman" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="hm-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">💀 Ahorcado</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="hm-art" id="hm-art">😊</div>
+      <div class="hm-status" id="hm-status">Adivina la palabra</div>
+      <div class="hm-word" id="hm-word">_ _ _ _ _</div>
+      <div class="hm-hint" id="hm-hint">Pista: --- <button class="pista-btn" id="hm-pista" onclick="usePista('hangman')" title="Usar una pista">💡</button></div>
+      <div class="hm-wrong" id="hm-wrong"></div>
+      <div class="letter-grid" id="hm-letters"></div>
+      <div style="text-align:center;margin-top:10px">
+        <button class="btn-play" onclick="initHangman()">🔄 Nueva palabra</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRAMBLE -->
+  <div id="screen-scramble" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="sc-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🔀 Desordenadas</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="sc-hint" id="sc-hint">🇪🇸 Pista: ---</div>
+      <div class="sc-word" id="sc-word">A B C D</div>
+      <input type="text" id="sc-input" class="sc-input" placeholder="Escribe la palabra..." autocomplete="off">
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+        <button class="btn-check" onclick="checkScramble()" style="margin:0">✅ Verificar</button>
+        <button class="btn-play" onclick="nextScramble()" style="margin:0">🔄 Siguiente</button>
+      </div>
+      <div class="sc-score" id="sc-score">✅ Aciertos: 0</div>
+    </div>
+  </div>
+
+  <!-- TYPING -->
+  <div id="screen-type" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitTyping()">← Salir</button>
+      <span class="stars" id="ty-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">⌨️ Tipeo Rápido</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="ty-score" id="ty-score">0 / 15</div>
+      <div class="ty-timer" id="ty-timer">⏱️ 5</div>
+      <div class="ty-bar" id="ty-bar"><div class="ty-bar-fill" id="ty-bar-fill" style="width:100%"></div></div>
+      <div class="ty-emoji" id="ty-emoji">🐕</div>
+      <div class="ty-word" id="ty-word">perro</div>
+      <input type="text" id="ty-input" class="ty-input" placeholder="Escribe en inglés..." autocomplete="off">
+    </div>
+  </div>
+
+  <!-- TRUE/FALSE -->
+  <div id="screen-tf" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitTF()">← Salir</button>
+      <span class="stars" id="tf-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">✅ Verdadero o Falso</h2>
+    <div class="screen-scroll">
+      <div style="display:flex;justify-content:space-between;font-weight:600;color:#5a2d82;font-size:0.95em;margin-bottom:8px">
+        <span id="tf-progress">1 / 10</span>
+        <span id="tf-score">✅ 0</span>
+      </div>
+      <div class="tf-word" id="tf-word">🐕</div>
+      <div class="tf-statement" id="tf-statement">"perro" significa "dog"</div>
+      <div class="tf-btns">
+        <button class="tf-btn tf-true" id="tf-true-btn" onclick="answerTF(true)">✅ Verdadero</button>
+        <button class="tf-btn tf-false" id="tf-false-btn" onclick="answerTF(false)">❌ Falso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSING LETTER -->
+  <div id="screen-missing" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="ml-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🅰️ Letra Faltante</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="ml-emoji" id="ml-emoji">🐕</div>
+      <div class="ml-hint" id="ml-hint">d _ g</div>
+      <div class="ml-word" id="ml-word"><span class="blank">d</span><span class="blank">_</span><span class="blank">g</span></div>
+      <p style="color:#999;font-size:0.9em">Elige la letra que falta <button class="pista-btn" id="ml-pista" onclick="usePista('missing')" title="Usar una pista">💡</button></p>
+      <div class="ml-options" id="ml-options"></div>
+      <div id="ml-score" style="font-weight:600;color:#5a2d82;margin-top:8px">✅ 0</div>
+      <button class="btn-play" onclick="nextMissing()" style="margin-top:12px">🔄 Siguiente</button>
+    </div>
+  </div>
+
+  <!-- WORD BOP -->
+  <div id="screen-wordbop" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="wb-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🎯 Golpea la Palabra</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div id="wb-emoji" style="font-size:60px;text-align:center;margin:6px 0">🐕</div>
+      <div class="wb-target" id="wb-target">perro</div>
+      <div class="wb-area" id="wb-area"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+        <div id="wb-score" style="font-weight:600;color:#5a2d82;font-size:1.1em">✅ 0</div>
+        <button class="pista-btn" id="wb-pista" onclick="usePista('wordbop')" title="Usar una pista">💡</button>
+      </div>
+      <button class="btn-play" onclick="nextWordBop()" style="margin-top:10px">🔄 Siguiente</button>
+    </div>
+  </div>
+
+  <!-- LETTER RACE -->
+  <div id="screen-letterrace" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitLetterRace()">← Salir</button>
+      <span class="stars" id="lr-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🔤 Carrera de Letras</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="lr-timer" id="lr-timer">⏱️ 30</div>
+      <div class="lr-progress" id="lr-progress">0 respondidas</div>
+      <div class="lr-emoji" id="lr-emoji">🐕</div>
+      <div class="lr-word" id="lr-word">perro</div>
+      <p style="color:#999;font-size:0.9em;margin-bottom:4px">Escribe la <strong>primera letra</strong> en inglés <button class="pista-btn" id="lr-pista" onclick="usePista('letterrace')" title="Usar una pista">💡</button></p>
+      <input type="text" id="lr-input" class="lr-input" maxlength="1" autocomplete="off" inputmode="alpha">
+      <div class="lr-score" id="lr-score">✅ 0</div>
+      <p style="color:#aaa;font-size:0.8em;margin-top:6px">Responde antes que se acabe el tiempo</p>
+    </div>
+  </div>
+
+  <!-- MACHINE -->
+  <div id="screen-machine" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="machine-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🎰 Máquina de Pistas</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="machine-box">
+        <div class="machine-title">🎰 MÁQUINA DE PISTAS</div>
+        <div class="machine-sub">¡Gasta ⭐ y gana pistas para los juegos!</div>
+        <div class="machine-slots">
+          <div class="machine-slot" id="ms-1">❓</div>
+          <div class="machine-slot" id="ms-2">❓</div>
+          <div class="machine-slot" id="ms-3">❓</div>
+        </div>
+        <div class="machine-cost">💰 Costo: 5 ⭐</div>
+        <button class="machine-btn" id="machine-btn" onclick="pullMachine()">🎰 ¡Tirar!</button>
+        <div class="machine-result" id="machine-result"></div>
+        <div class="machine-inventory">
+          <div class="machine-inv-title">🎒 Tus pistas</div>
+          <div class="machine-inv-items" id="machine-inv"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTENCE CARDS -->
+  <div id="screen-sentcard" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="sc-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🃏 Memorama de Oraciones</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="sc-lives" id="sc-lives">❤️❤️❤️</div>
+      <div class="sc-score" id="sc-score">✅ Oraciones: 0</div>
+      <div class="sc-sentence" id="sc-sentence"></div>
+      <div class="sc-build" id="sc-build"></div>
+      <div class="sc-area" id="sc-area"></div>
+      <button class="btn-play" onclick="nextSentGame()" style="margin-top:8px">🔄 Siguiente</button>
+    </div>
+  </div>
+
+  <!-- LISTEN -->
+  <div id="screen-listen" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitListenGame()">← Salir</button>
+      <span class="stars" id="ls-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🔊 Escucha y Escribe</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="ls-progress" id="ls-progress">0 / 10</div>
+      <div class="ls-emoji" id="ls-emoji">🐕</div>
+      <div class="ls-hint" id="ls-hint">🇪🇸 Significa: perro</div>
+      <button class="ls-playbtn" id="ls-playbtn" onclick="playWordAudio()">🔊</button>
+      <input type="text" id="ls-input" class="ls-input" placeholder="Escribe lo que oíste..." autocomplete="off">
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn-check" onclick="checkListenWord()" style="margin:0">✅ Verificar</button>
+        <button class="btn-play" onclick="skipListenWord()" style="margin:0">⏭️ Saltar</button>
+      </div>
+      <div class="ls-score" id="ls-score">✅ 0</div>
+    </div>
+  </div>
+
+  <!-- OPPOSITES -->
+  <div id="screen-opposites" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitOpposites()">← Salir</button>
+      <span class="stars" id="op-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">⚡ Ráfaga de Opuestos</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div style="display:flex;justify-content:space-between;width:100%;max-width:320px;font-weight:600;color:#5a2d82;font-size:0.95em;margin-bottom:6px">
+        <span id="op-progress">1 / 10</span>
+        <span id="op-score">✅ 0</span>
+      </div>
+      <div class="op-emoji" id="op-emoji">🔥</div>
+      <p style="color:#999;font-size:0.9em">¿Cuál es el opuesto de?</p>
+      <div class="op-word" id="op-word">hot</div>
+      <div class="op-options" id="op-options"></div>
+    </div>
+  </div>
+
+  <!-- WORD CHAIN -->
+  <div id="screen-wordchain" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitWordChain()">← Salir</button>
+      <span class="stars" id="wc-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🔗 Cadena de Palabras</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="wc-score" id="wc-score">🔗 0 palabras</div>
+      <div class="wc-chain" id="wc-chain"></div>
+      <div class="wc-hint" id="wc-hint">Escribe una palabra que empiece con:</div>
+      <div class="wc-target" id="wc-target">?</div>
+      <input type="text" id="wc-input" class="wc-input" placeholder="Escribe una palabra..." autocomplete="off">
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+        <button class="btn-check" onclick="checkWordChain()" style="margin:0">✅ Agregar</button>
+        <button class="btn-play" onclick="resetWordChain()" style="margin:0">🔄 Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Feedback Modal -->
+<div class="overlay" id="overlay"></div>
+<div class="feedback" id="feedback">
+  <span class="fb-emoji" id="fb-emoji">🎉</span>
+  <div class="fb-text" id="fb-text">¡Correcto!</div>
+  <div class="fb-sub" id="fb-sub">Sigue así</div>
+  <button onclick="closeFeedback()">¡Bien!</button>
+</div>
+
+<script>
+
+// ========== MEGA DATABASE ==========
+const CATS = [
+  {id:'animals',title:'Animales',icon:'🐾',emoji:'🐕'},
+  {id:'colors',title:'Colores',icon:'🎨',emoji:'🔴'},
+  {id:'numbers',title:'Números',icon:'🔢',emoji:'1️⃣'},
+  {id:'body',title:'Cuerpo',icon:'🦶',emoji:'👋'},
+  {id:'food',title:'Comida',icon:'🍎',emoji:'🍕'},
+  {id:'clothes',title:'Ropa',icon:'👕',emoji:'👗'},
+  {id:'family',title:'Familia',icon:'👨‍👩‍👧‍👦',emoji:'👶'},
+  {id:'school',title:'Escuela',icon:'📚',emoji:'✏️'},
+  {id:'home',title:'Hogar',icon:'🏠',emoji:'🛏️'},
+  {id:'nature',title:'Naturaleza',icon:'🌿',emoji:'🌳'},
+  {id:'weather',title:'Clima',icon:'🌤️',emoji:'☀️'},
+  {id:'transport',title:'Transporte',icon:'🚗',emoji:'🚌'},
+  {id:'sports',title:'Deportes',icon:'⚽',emoji:'🏀'},
+  {id:'jobs',title:'Profesiones',icon:'💼',emoji:'👨‍⚕️'},
+  {id:'adjectives',title:'Adjetivos',icon:'👌',emoji:'✨'},
+  {id:'verbs',title:'Verbos',icon:'🏃',emoji:'🎯'},
+  {id:'emotions',title:'Emociones',icon:'😊',emoji:'😄'},
+  {id:'time',title:'Tiempo',icon:'⏰',emoji:'🕐'},
+  {id:'shapes',title:'Formas',icon:'🔷',emoji:'⭕'},
+  {id:'music',title:'Música',icon:'🎵',emoji:'🎶'},
+  {id:'technology',title:'Tecnología',icon:'💻',emoji:'📱'},
+  {id:'space',title:'Espacio',icon:'🌌',emoji:'🚀'},
+  {id:'places',title:'Lugares',icon:'🏙️',emoji:'🏖️'},
+  {id:'kitchen',title:'Cocina',icon:'🍳',emoji:'🔪'},
+  {id:'bathroom',title:'Baño',icon:'🛁',emoji:'🚿'},
+  {id:'furniture',title:'Muebles',icon:'🛋️',emoji:'🪑'},
+  {id:'drinks',title:'Bebidas',icon:'🥤',emoji:'☕'},
+  {id:'fruits',title:'Frutas',icon:'🍉',emoji:'🍇'},
+  {id:'vegetables',title:'Verduras',icon:'🥦',emoji:'🥕'},
+  {id:'sea_animals',title:'Animales Marinos',icon:'🐠',emoji:'🐬'},
+  {id:'insects',title:'Insectos',icon:'🐛',emoji:'🦋'},
+  {id:'tools',title:'Herramientas',icon:'🔧',emoji:'🛠️'},
+  {id:'holidays',title:'Festividades',icon:'🎄',emoji:'🎃'},
+  {id:'grammar',title:'Gramática',icon:'📝',emoji:'❓'},
+  {id:'daily_routine',title:'Rutina Diaria',icon:'🌅',emoji:'🪥'},
+  {id:'travel',title:'Viajes',icon:'✈️',emoji:'🧳'},
+  {id:'restaurant',title:'Restaurante',icon:'🍽️',emoji:'🍝'},
+  {id:'office',title:'Oficina',icon:'💼',emoji:'📎'},
+  {id:'toys',title:'Juguetes',icon:'🧸',emoji:'🎲'},
+  {id:'pets',title:'Mascotas',icon:'🐾',emoji:'🦮'},
+  {id:'health',title:'Salud',icon:'🏥',emoji:'💊'},
+  {id:'science',title:'Ciencia',icon:'🔬',emoji:'🧪'},
+  {id:'math',title:'Matemáticas',icon:'📐',emoji:'➕'},
+  {id:'geography',title:'Geografía',icon:'🌍',emoji:'🗺️'},
+  {id:'construction',title:'Construcción',icon:'🏗️',emoji:'🔨'},
+  {id:'community',title:'Comunidad',icon:'🏘️',emoji:'🏛️'},
+];
+
+const VOCAB = {
+animals:[
+{en:'dog',es:'perro',emoji:'🐕'},{en:'cat',es:'gato',emoji:'🐱'},{en:'bird',es:'pájaro',emoji:'🐦'},
+{en:'fish',es:'pez',emoji:'🐟'},{en:'rabbit',es:'conejo',emoji:'🐰'},{en:'bear',es:'oso',emoji:'🐻'},
+{en:'lion',es:'león',emoji:'🦁'},{en:'elephant',es:'elefante',emoji:'🐘'},{en:'monkey',es:'mono',emoji:'🐒'},
+{en:'horse',es:'caballo',emoji:'🐴'},{en:'cow',es:'vaca',emoji:'🐄'},{en:'pig',es:'cerdo',emoji:'🐷'},
+{en:'sheep',es:'oveja',emoji:'🐑'},{en:'duck',es:'pato',emoji:'🦆'},{en:'frog',es:'rana',emoji:'🐸'},
+{en:'turtle',es:'tortuga',emoji:'🐢'},{en:'snake',es:'serpiente',emoji:'🐍'},{en:'owl',es:'búho',emoji:'🦉'},
+{en:'fox',es:'zorro',emoji:'🦊'},{en:'wolf',es:'lobo',emoji:'🐺'},{en:'deer',es:'venado',emoji:'🦌'},
+{en:'mouse',es:'ratón',emoji:'🐭'},{en:'squirrel',es:'ardilla',emoji:'🐿️'},{en:'whale',es:'ballena',emoji:'🐋'},
+{en:'goat',es:'cabra',emoji:'🐐'},{en:'chicken',es:'pollo',emoji:'🐔'},{en:'rooster',es:'gallo',emoji:'🐓'},
+{en:'eagle',es:'águila',emoji:'🦅'},{en:'hawk',es:'halcón',emoji:'🦅'},{en:'parrot',es:'loro',emoji:'🦜'},
+{en:'flamingo',es:'flamenco',emoji:'🦩'},{en:'crocodile',es:'cocodrilo',emoji:'🐊'},{en:'hippo',es:'hipopótamo',emoji:'🦛'},
+{en:'rhino',es:'rinoceronte',emoji:'🦏'},{en:'panda',es:'panda',emoji:'🐼'},{en:'koala',es:'koala',emoji:'🐨'},
+{en:'kangaroo',es:'canguro',emoji:'🦘'},{en:'camel',es:'camello',emoji:'🐪'},{en:'bat',es:'murciélago',emoji:'🦇'},
+{en:'raccoon',es:'mapache',emoji:'🦝'},{en:'beaver',es:'castor',emoji:'🦫'},
+{en:'moose',es:'alce',emoji:'🦫'},{en:'buffalo',es:'búfalo',emoji:'🐃'},{en:'giraffe',es:'jirafa',emoji:'🦒'},
+{en:'zebra',es:'cebra',emoji:'🦓'},{en:'cheetah',es:'guepardo',emoji:'🐆'},{en:'gorilla',es:'gorila',emoji:'🦍'},
+{en:'chimpanzee',es:'chimpancé',emoji:'🐒'},{en:'leopard',es:'leopardo',emoji:'🐆'},{en:'tiger',es:'tigre',emoji:'🐅'},
+{en:'camel',es:'camello',emoji:'🐪'},{en:'llama',es:'llama',emoji:'🦙'},{en:'donkey',es:'burro',emoji:'🫏'},
+{en:'swan',es:'cisne',emoji:'🦢'},{en:'peacock',es:'pavo real',emoji:'🦚'},{en:'rat',es:'rata',emoji:'🐀'},
+{en:'hedgehog',es:'erizo',emoji:'🦔'},{en:'sloth',es:'perezoso',emoji:'🦥'},{en:'otter',es:'nutria',emoji:'🦦'},
+{en:'skunk',es:'zorrillo',emoji:'🦨'},{en:'ox',es:'buey',emoji:'🐂'},
+],
+colors:[
+{en:'red',es:'rojo',emoji:'🔴'},{en:'blue',es:'azul',emoji:'🔵'},{en:'green',es:'verde',emoji:'🟢'},
+{en:'yellow',es:'amarillo',emoji:'🟡'},{en:'pink',es:'rosado',emoji:'🩷'},{en:'purple',es:'morado',emoji:'🟣'},
+{en:'orange',es:'naranja',emoji:'🟠'},{en:'black',es:'negro',emoji:'⚫'},{en:'white',es:'blanco',emoji:'⚪'},
+{en:'brown',es:'marrón',emoji:'🟤'},{en:'gray',es:'gris',emoji:'🩶'},{en:'gold',es:'dorado',emoji:'🥇'},
+{en:'silver',es:'plateado',emoji:'🥈'},{en:'bronze',es:'bronce',emoji:'🥉'},{en:'navy',es:'azul marino',emoji:'⚓'},
+{en:'teal',es:'verde azulado',emoji:'🩵'},{en:'maroon',es:'granate',emoji:'🟫'},{en:'lime',es:'lima',emoji:'💚'},
+{en:'indigo',es:'índigo',emoji:'🟪'},{en:'violet',es:'violeta',emoji:'🟣'},{en:'beige',es:'beige',emoji:'🤎'},
+{en:'cream',es:'crema',emoji:'🥛'},{en:'copper',es:'cobre',emoji:'🪙'},{en:'coral',es:'coral',emoji:'🪸'},{en:'turquoise',es:'turquesa',emoji:'💎'},{en:'charcoal',es:'carbón',emoji:'⬛'},
+{en:'mint',es:'menta',emoji:'🟢'},{en:'peach',es:'melocotón',emoji:'🟠'},{en:'lavender',es:'lavanda',emoji:'🟣'},
+{en:'mustard',es:'mostaza',emoji:'🟡'},{en:'burgundy',es:'burdeos',emoji:'🟥'},{en:'plum',es:'ciruela',emoji:'🟣'},
+{en:'olive',es:'oliva',emoji:'🫒'},{en:'ivory',es:'marfil',emoji:'🩻'},{en:'cyan',es:'cian',emoji:'🩵'},
+{en:'magenta',es:'magenta',emoji:'🩷'},{en:'ruby',es:'rubí',emoji:'💎'},{en:'emerald',es:'esmeralda',emoji:'💚'},
+],
+numbers:[
+{en:'one',es:'uno',emoji:'1️⃣'},{en:'two',es:'dos',emoji:'2️⃣'},{en:'three',es:'tres',emoji:'3️⃣'},
+{en:'four',es:'cuatro',emoji:'4️⃣'},{en:'five',es:'cinco',emoji:'5️⃣'},{en:'six',es:'seis',emoji:'6️⃣'},
+{en:'seven',es:'siete',emoji:'7️⃣'},{en:'eight',es:'ocho',emoji:'8️⃣'},{en:'nine',es:'nueve',emoji:'9️⃣'},
+{en:'ten',es:'diez',emoji:'🔟'},{en:'eleven',es:'once',emoji:'1️⃣1️⃣'},{en:'twelve',es:'doce',emoji:'1️⃣2️⃣'},
+{en:'thirteen',es:'trece',emoji:'1️⃣3️⃣'},{en:'fourteen',es:'catorce',emoji:'1️⃣4️⃣'},{en:'fifteen',es:'quince',emoji:'1️⃣5️⃣'},
+{en:'sixteen',es:'dieciséis',emoji:'1️⃣6️⃣'},{en:'seventeen',es:'diecisiete',emoji:'1️⃣7️⃣'},{en:'eighteen',es:'dieciocho',emoji:'1️⃣8️⃣'},
+{en:'nineteen',es:'diecinueve',emoji:'1️⃣9️⃣'},{en:'twenty',es:'veinte',emoji:'2️⃣0️⃣'},{en:'thirty',es:'treinta',emoji:'3️⃣0️⃣'},{en:'forty',es:'cuarenta',emoji:'4️⃣0️⃣'},
+{en:'fifty',es:'cincuenta',emoji:'5️⃣0️⃣'},{en:'sixty',es:'sesenta',emoji:'6️⃣0️⃣'},{en:'seventy',es:'setenta',emoji:'7️⃣0️⃣'},
+{en:'eighty',es:'ochenta',emoji:'8️⃣0️⃣'},{en:'ninety',es:'noventa',emoji:'9️⃣0️⃣'},{en:'hundred',es:'cien',emoji:'💯'},
+{en:'thousand',es:'mil',emoji:'🔢'},{en:'million',es:'millón',emoji:'💰'},
+],
+body:[
+{en:'head',es:'cabeza',emoji:'🗣️'},{en:'hair',es:'cabello',emoji:'💇'},{en:'eye',es:'ojo',emoji:'👁️'},
+{en:'nose',es:'nariz',emoji:'👃'},{en:'mouth',es:'boca',emoji:'👄'},{en:'ear',es:'oreja',emoji:'👂'},
+{en:'hand',es:'mano',emoji:'✋'},{en:'foot',es:'pie',emoji:'🦶'},{en:'arm',es:'brazo',emoji:'💪'},
+{en:'leg',es:'pierna',emoji:'🦵'},{en:'finger',es:'dedo',emoji:'☝️'},{en:'knee',es:'rodilla',emoji:'🦵'},
+{en:'tooth',es:'diente',emoji:'🦷'},{en:'tongue',es:'lengua',emoji:'👅'},{en:'neck',es:'cuello',emoji:'🦒'},
+{en:'shoulder',es:'hombro',emoji:'🤷'},{en:'back',es:'espalda',emoji:'🧍'},{en:'nail',es:'uña',emoji:'💅'},
+{en:'elbow',es:'codo',emoji:'💪'},{en:'wrist',es:'muñeca',emoji:'⌚'},{en:'ankle',es:'tobillo',emoji:'🦶'},
+{en:'chest',es:'pecho',emoji:'🏋️'},{en:'stomach',es:'estómago',emoji:'🤰'},{en:'chin',es:'barbilla',emoji:'🧔'},
+{en:'cheek',es:'mejilla',emoji:'😊'},{en:'eyebrow',es:'ceja',emoji:'🤨'},{en:'eyelash',es:'pestaña',emoji:'💁'},
+{en:'lip',es:'labio',emoji:'💋'},{en:'forehead',es:'frente',emoji:'🤕'},{en:'jaw',es:'mandíbula',emoji:'🦷'},{en:'palm',es:'palma',emoji:'🖐️'},
+{en:'hip',es:'cadera',emoji:'🦵'},{en:'thigh',es:'muslo',emoji:'🦵'},{en:'calf',es:'pantorrilla',emoji:'🦵'},
+{en:'rib',es:'costilla',emoji:'🩻'},{en:'spine',es:'columna',emoji:'🦴'},{en:'skull',es:'cráneo',emoji:'💀'},
+{en:'muscle',es:'músculo',emoji:'💪'},{en:'bone',es:'hueso',emoji:'🦴'},{en:'skin',es:'piel',emoji:'🧑'},
+{en:'blood',es:'sangre',emoji:'🩸'},{en:'heart',es:'corazón',emoji:'❤️'},{en:'brain',es:'cerebro',emoji:'🧠'},
+{en:'lung',es:'pulmón',emoji:'🫁'},{en:'liver',es:'hígado',emoji:'🫀'},{en:'kidney',es:'riñón',emoji:'🫘'},
+{en:'thumb',es:'pulgar',emoji:'👍'},{en:'wrist',es:'muñeca',emoji:'⌚'},{en:'ankle',es:'tobillo',emoji:'🦶'},
+],
+food:[
+{en:'apple',es:'manzana',emoji:'🍎'},{en:'banana',es:'plátano',emoji:'🍌'},{en:'bread',es:'pan',emoji:'🍞'},
+{en:'milk',es:'leche',emoji:'🥛'},{en:'egg',es:'huevo',emoji:'🥚'},{en:'cheese',es:'queso',emoji:'🧀'},
+{en:'rice',es:'arroz',emoji:'🍚'},{en:'chicken',es:'pollo',emoji:'🍗'},{en:'cake',es:'pastel',emoji:'🎂'},
+{en:'water',es:'agua',emoji:'💧'},{en:'candy',es:'dulce',emoji:'🍬'},{en:'orange',es:'naranja',emoji:'🍊'},
+{en:'pizza',es:'pizza',emoji:'🍕'},{en:'burger',es:'hamburguesa',emoji:'🍔'},{en:'pasta',es:'pasta',emoji:'🍝'},
+{en:'salad',es:'ensalada',emoji:'🥗'},{en:'soup',es:'sopa',emoji:'🍜'},{en:'fries',es:'papas fritas',emoji:'🍟'},
+{en:'cookies',es:'galletas',emoji:'🍪'},{en:'ice cream',es:'helado',emoji:'🍦'},{en:'steak',es:'filete',emoji:'🥩'},
+{en:'butter',es:'mantequilla',emoji:'🧈'},{en:'honey',es:'miel',emoji:'🍯'},{en:'sandwich',es:'sándwich',emoji:'🥪'},
+{en:'bacon',es:'tocino',emoji:'🥓'},{en:'sausage',es:'salchicha',emoji:'🌭'},{en:'ham',es:'jamón',emoji:'🍖'},
+{en:'yogurt',es:'yogur',emoji:'🫛'},{en:'cereal',es:'cereal',emoji:'🥣'},{en:'oatmeal',es:'avena',emoji:'🥣'},
+{en:'pancake',es:'panqueque',emoji:'🥞'},{en:'waffle',es:'gaufre',emoji:'🧇'},{en:'muffin',es:'panqué',emoji:'🧁'},
+{en:'donut',es:'dona',emoji:'🍩'},{en:'popcorn',es:'palomitas',emoji:'🍿'},{en:'chip',es:'papas',emoji:'🫓'},
+{en:'jam',es:'mermelada',emoji:'🫙'},{en:'hot dog',es:'perro caliente',emoji:'🌭'},{en:'taco',es:'taco',emoji:'🌮'},
+{en:'burrito',es:'burrito',emoji:'🌯'},{en:'sushi',es:'sushi',emoji:'🍣'},{en:'noodles',es:'fideos',emoji:'🍜'},
+{en:'curry',es:'curry',emoji:'🍛'},{en:'dumpling',es:'empanadita',emoji:'🥟'},{en:'pie',es:'pay',emoji:'🥧'},
+{en:'chocolate',es:'chocolate',emoji:'🍫'},{en:'lollipop',es:'paleta',emoji:'🍭'},{en:'cinnamon',es:'canela',emoji:'🟤'},
+{en:'vinegar',es:'vinagre',emoji:'🫙'},{en:'oil',es:'aceite',emoji:'🫒'},{en:'salt',es:'sal',emoji:'🧂'},
+{en:'pepper',es:'pimienta',emoji:'🧂'},{en:'sugar',es:'azúcar',emoji:'🍚'},{en:'flour',es:'harina',emoji:'🌾'},
+{en:'yeast',es:'levadura',emoji:'🧫'},{en:'coffee beans',es:'granos café',emoji:'🫘'},
+],
+clothes:[
+{en:'shirt',es:'camisa',emoji:'👕'},{en:'pants',es:'pantalones',emoji:'👖'},{en:'shoes',es:'zapatos',emoji:'👟'},
+{en:'hat',es:'sombrero',emoji:'🎩'},{en:'dress',es:'vestido',emoji:'👗'},{en:'socks',es:'calcetines',emoji:'🧦'},
+{en:'jacket',es:'chaqueta',emoji:'🧥'},{en:'skirt',es:'falda',emoji:'👗'},{en:'boots',es:'botas',emoji:'👢'},
+{en:'coat',es:'abrigo',emoji:'🧥'},{en:'scarf',es:'bufanda',emoji:'🧣'},{en:'gloves',es:'guantes',emoji:'🧤'},
+{en:'belt',es:'cinturón',emoji:'🩳'},{en:'tie',es:'corbata',emoji:'👔'},{en:'shorts',es:'short',emoji:'🩳'},
+{en:'sneakers',es:'tenis',emoji:'👟'},{en:'sweater',es:'suéter',emoji:'🧶'},{en:'hoodie',es:'capucha',emoji:'🦺'},
+{en:'vest',es:'chaleco',emoji:'🦺'},{en:'uniform',es:'uniforme',emoji:'👮'},{en:'swimsuit',es:'traje baño',emoji:'🩱'},
+{en:'pajamas',es:'pijama',emoji:'😴'},{en:'sandals',es:'sandalias',emoji:'🩴'},{en:'slippers',es:'pantuflas',emoji:'🩰'},
+{en:'heels',es:'tacones',emoji:'👠'},{en:'overalls',es:'mono',emoji:'👖'},{en:'raincoat',es:'impermeable',emoji:'🧥'},
+{en:'jeans',es:'vaqueros',emoji:'👖'},{en:'cardigan',es:'cárdigan',emoji:'🧥'},{en:'blazer',es:'blazer',emoji:'🧥'},
+{en:'turtleneck',es:'cuello tortuga',emoji:'👕'},{en:'leggings',es:'leggins',emoji:'🩰'},{en:'crop top',es:'top corto',emoji:'👚'},
+{en:'tank top',es:'camiseta sin mangas',emoji:'🎽'},{en:'blouse',es:'blusa',emoji:'👚'},{en:'shawl',es:'chal',emoji:'🧣'},
+{en:'beret',es:'boina',emoji:'🎩'},{en:'cap',es:'gorra',emoji:'🧢'},{en:'visor',es:'visera',emoji:'🧢'},
+{en:'moccasins',es:'mocasines',emoji:'👞'},{en:'loafers',es:'zapatos casuales',emoji:'👞'},{en:'wedges',es:'cuñas',emoji:'👡'},
+{en:'stockings',es:'medias',emoji:'🧦'},{en:'bra',es:'sostén',emoji:'🩱'},{en:'underwear',es:'ropa interior',emoji:'🩲'},
+],
+family:[
+{en:'mother',es:'madre',emoji:'👩'},{en:'father',es:'padre',emoji:'👨'},{en:'sister',es:'hermana',emoji:'👧'},
+{en:'brother',es:'hermano',emoji:'👦'},{en:'baby',es:'bebé',emoji:'👶'},{en:'grandma',es:'abuela',emoji:'👵'},
+{en:'grandpa',es:'abuelo',emoji:'👴'},{en:'aunt',es:'tía',emoji:'👩'},{en:'uncle',es:'tío',emoji:'👨'},
+{en:'cousin',es:'primo',emoji:'🧑'},{en:'daughter',es:'hija',emoji:'👧'},{en:'son',es:'hijo',emoji:'👦'},
+{en:'wife',es:'esposa',emoji:'👰'},{en:'husband',es:'esposo',emoji:'🤵'},{en:'parents',es:'padres',emoji:'👨‍👩‍👧'},
+{en:'children',es:'hijos',emoji:'👨‍👩‍👧‍👦'},{en:'nephew',es:'sobrino',emoji:'🧒'},{en:'niece',es:'sobrina',emoji:'🧒'},
+{en:'grandson',es:'nieto',emoji:'👦'},{en:'granddaughter',es:'nieta',emoji:'👧'},{en:'stepfather',es:'padrastro',emoji:'👨'},
+{en:'stepmother',es:'madrastra',emoji:'👩'},{en:'stepbrother',es:'hermanastro',emoji:'👦'},{en:'stepsister',es:'hermanastra',emoji:'👧'},
+{en:'godfather',es:'padrino',emoji:'👨'},{en:'godmother',es:'madrina',emoji:'👩'},{en:'twin',es:'gemelo',emoji:'👯'},
+{en:'fiance',es:'novio',emoji:'💍'},{en:'fiancee',es:'novia',emoji:'💍'},{en:'great-grandma',es:'bisabuela',emoji:'👵'},{en:'great-grandpa',es:'bisabuelo',emoji:'👴'},
+{en:'in-laws',es:'políticos',emoji:'👨‍👩‍👧'},{en:'only child',es:'hijo único',emoji:'🧒'},{en:'adopted',es:'adoptado',emoji:'🤱'},
+{en:'foster',es:'crianza temporal',emoji:'🤱'},{en:'guardian',es:'tutor',emoji:'🛡️'},{en:'ancestor',es:'antepasado',emoji:'🧬'},
+{en:'descendant',es:'descendiente',emoji:'👶'},{en:'relative',es:'familiar',emoji:'👪'},{en:'family tree',es:'árbol genealógico',emoji:'🌳'},
+{en:'single',es:'soltero',emoji:'💁'},{en:'married',es:'casado',emoji:'💍'},{en:'divorced',es:'divorciado',emoji:'💔'},
+{en:'widow',es:'viuda',emoji:'👩'},{en:'widower',es:'viudo',emoji:'👨'},{en:'orphan',es:'huérfano',emoji:'🧑'},
+],
+school:[
+{en:'teacher',es:'maestro',emoji:'👨‍🏫'},{en:'student',es:'estudiante',emoji:'🧑‍🎓'},{en:'book',es:'libro',emoji:'📖'},
+{en:'pencil',es:'lápiz',emoji:'✏️'},{en:'pen',es:'bolígrafo',emoji:'🖊️'},{en:'eraser',es:'borrador',emoji:'🧹'},
+{en:'ruler',es:'regla',emoji:'📏'},{en:'backpack',es:'mochila',emoji:'🎒'},{en:'desk',es:'escritorio',emoji:'🪑'},
+{en:'blackboard',es:'pizarrón',emoji:'📝'},{en:'notebook',es:'cuaderno',emoji:'📓'},{en:'paper',es:'papel',emoji:'📄'},
+{en:'scissors',es:'tijeras',emoji:'✂️'},{en:'glue',es:'pegamento',emoji:'🧴'},{en:'paint',es:'pintura',emoji:'🎨'},
+{en:'calculator',es:'calculadora',emoji:'📟'},{en:'bell',es:'timbre',emoji:'🔔'},{en:'classroom',es:'aula',emoji:'🏫'},
+{en:'homework',es:'tarea',emoji:'📝'},{en:'exam',es:'examen',emoji:'📋'},{en:'grade',es:'calificación',emoji:'📊'},
+{en:'lesson',es:'lección',emoji:'📖'},{en:'subject',es:'materia',emoji:'📚'},{en:'schedule',es:'horario',emoji:'🗓️'},
+{en:'diploma',es:'diploma',emoji:'🎓'},{en:'library',es:'biblioteca',emoji:'📚'},{en:'cafeteria',es:'cafetería',emoji:'☕'},
+{en:'playground',es:'patio',emoji:'🛝'},{en:'principal',es:'director',emoji:'👔'},{en:'professor',es:'profesor',emoji:'👨‍🏫'},
+{en:'college',es:'universidad',emoji:'🎓'},{en:'university',es:'universidad',emoji:'🏛️'},{en:'kindergarten',es:'kínder',emoji:'🧸'},
+{en:'preschool',es:'preescolar',emoji:'🧒'},{en:'dormitory',es:'dormitorio',emoji:'🛏️'},{en:'campus',es:'campus',emoji:'🏫'},
+{en:'degree',es:'título',emoji:'🎓'},{en:'scholarship',es:'beca',emoji:'💰'},{en:'tuition',es:'colegiatura',emoji:'💵'},
+{en:'semester',es:'semestre',emoji:'📅'},{en:'gym class',es:'educación física',emoji:'🏃'},{en:'recess',es:'recreo',emoji:'🛝'},
+{en:'hall pass',es:'pase pasillo',emoji:'🎟️'},{en:'locker',es:'casillero',emoji:'🔐'},{en:'detention',es:'detención',emoji:'⏳'},
+],
+home:[
+{en:'house',es:'casa',emoji:'🏠'},{en:'door',es:'puerta',emoji:'🚪'},{en:'window',es:'ventana',emoji:'🪟'},
+{en:'wall',es:'pared',emoji:'🧱'},{en:'floor',es:'piso',emoji:'🧹'},{en:'stairs',es:'escaleras',emoji:'🪜'},
+{en:'garden',es:'jardín',emoji:'🌻'},{en:'garage',es:'garaje',emoji:'🚗'},{en:'balcony',es:'balcón',emoji:'🏢'},
+{en:'roof',es:'techo',emoji:'🏠'},{en:'basement',es:'sótano',emoji:'🏚️'},{en:'hallway',es:'pasillo',emoji:'🚶'},
+{en:'room',es:'habitación',emoji:'🚪'},{en:'kitchen',es:'cocina',emoji:'🍳'},{en:'bedroom',es:'dormitorio',emoji:'🛏️'},
+{en:'bathroom',es:'baño',emoji:'🛁'},{en:'living room',es:'sala',emoji:'🛋️'},{en:'dining room',es:'comedor',emoji:'🍽️'},
+{en:'attic',es:'ático',emoji:'🏠'},{en:'chimney',es:'chimenea',emoji:'🏭'},{en:'fence',es:'cerca',emoji:'🚧'},
+{en:'gate',es:'portón',emoji:'🚪'},{en:'porch',es:'porche',emoji:'🏠'},{en:'driveway',es:'entrada',emoji:'🚗'},
+{en:'lawn',es:'césped',emoji:'🌿'},{en:'mailbox',es:'buzón',emoji:'📮'},{en:'pool',es:'alberca',emoji:'🏊'},
+{en:'patio',es:'patio',emoji:'🪑'},{en:'elevator',es:'ascensor',emoji:'🛗'},{en:'intercom',es:'intercomunicador',emoji:'📞'},
+{en:'shutter',es:'persiana',emoji:'🪟'},{en:'awning',es:'toldo',emoji:'⛱️'},{en:'doormat',es:'felpudo',emoji:'🚪'},
+{en:'doorbell',es:'timbre',emoji:'🔔'},{en:'key',es:'llave',emoji:'🔑'},{en:'lock',es:'cerradura',emoji:'🔒'},
+{en:'smoke detector',es:'detector humo',emoji:'🚨'},{en:'thermostat',es:'termostato',emoji:'🌡️'},{en:'radiator',es:'radiador',emoji:'🔥'},
+{en:'faucet',es:'grifo',emoji:'🚿'},{en:'drain',es:'desagüe',emoji:'🔻'},{en:'outlet',es:'toma corriente',emoji:'🔌'},
+{en:'light switch',es:'interruptor',emoji:'💡'},
+],
+nature:[
+{en:'tree',es:'árbol',emoji:'🌳'},{en:'flower',es:'flor',emoji:'🌸'},{en:'river',es:'río',emoji:'🌊'},
+{en:'mountain',es:'montaña',emoji:'⛰️'},{en:'lake',es:'lago',emoji:'🏞️'},{en:'forest',es:'bosque',emoji:'🌲'},
+{en:'beach',es:'playa',emoji:'🏖️'},{en:'sky',es:'cielo',emoji:'☁️'},{en:'cloud',es:'nube',emoji:'☁️'},
+{en:'rain',es:'lluvia',emoji:'🌧️'},{en:'sun',es:'sol',emoji:'☀️'},{en:'moon',es:'luna',emoji:'🌙'},
+{en:'star',es:'estrella',emoji:'⭐'},{en:'ocean',es:'océano',emoji:'🌊'},{en:'island',es:'isla',emoji:'🏝️'},
+{en:'volcano',es:'volcán',emoji:'🌋'},{en:'desert',es:'desierto',emoji:'🏜️'},{en:'waterfall',es:'cascada',emoji:'💧'},
+{en:'cave',es:'cueva',emoji:'🕳️'},{en:'cliff',es:'acantilado',emoji:'🧗'},{en:'hill',es:'colina',emoji:'⛰️'},
+{en:'meadow',es:'prado',emoji:'🌿'},{en:'pond',es:'estanque',emoji:'🪷'},{en:'swamp',es:'pantano',emoji:'🌴'},
+{en:'canyon',es:'cañón',emoji:'🏜️'},{en:'glacier',es:'glaciar',emoji:'🏔️'},{en:'reef',es:'arrecife',emoji:'🪸'},
+{en:'savanna',es:'sabana',emoji:'🌅'},{en:'geyser',es:'géiser',emoji:'💨'},{en:'oasis',es:'oasis',emoji:'🏝️'},
+{en:'tundra',es:'tundra',emoji:'🏔️'},{en:'prairie',es:'pradera',emoji:'🌾'},{en:'bush',es:'arbusto',emoji:'🌿'},
+{en:'moss',es:'musgo',emoji:'🟢'},{en:'fern',es:'helecho',emoji:'🌿'},{en:'petal',es:'pétalo',emoji:'🌸'},
+{en:'root',es:'raíz',emoji:'🌳'},{en:'branch',es:'rama',emoji:'🌿'},{en:'leaf',es:'hoja',emoji:'🍃'},
+{en:'seed',es:'semilla',emoji:'🌱'},{en:'soil',es:'suelo',emoji:'🟫'},{en:'rock',es:'roca',emoji:'🪨'},
+{en:'pebble',es:'guijarro',emoji:'🪨'},{en:'shore',es:'orilla',emoji:'🏖️'},{en:'wave',es:'ola',emoji:'🌊'},
+{en:'tide',es:'marea',emoji:'🌊'},{en:'sand',es:'arena',emoji:'🏖️'},{en:'rainforest',es:'selva tropical',emoji:'🌴'},
+],
+weather:[
+{en:'sunny',es:'soleado',emoji:'☀️'},{en:'rainy',es:'lluvioso',emoji:'🌧️'},{en:'cloudy',es:'nublado',emoji:'☁️'},
+{en:'snowy',es:'nevado',emoji:'❄️'},{en:'windy',es:'ventoso',emoji:'🌬️'},{en:'stormy',es:'tormentoso',emoji:'⛈️'},
+{en:'foggy',es:'con niebla',emoji:'🌫️'},{en:'hot',es:'caluroso',emoji:'🌡️'},{en:'cold',es:'frío',emoji:'❄️'},
+{en:'warm',es:'cálido',emoji:'☀️'},{en:'cool',es:'fresco',emoji:'🌬️'},{en:'humid',es:'húmedo',emoji:'💧'},
+{en:'thunder',es:'trueno',emoji:'⚡'},{en:'rainbow',es:'arcoíris',emoji:'🌈'},{en:'drizzle',es:'llovizna',emoji:'🌦️'},
+{en:'hail',es:'granizo',emoji:'🧊'},{en:'blizzard',es:'ventisca',emoji:'🌨️'},{en:'breeze',es:'brisa',emoji:'🍃'},
+{en:'tornado',es:'tornado',emoji:'🌪️'},{en:'hurricane',es:'huracán',emoji:'🌀'},{en:'lightning',es:'relámpago',emoji:'⚡'},
+{en:'drought',es:'sequía',emoji:'🏜️'},{en:'flood',es:'inundación',emoji:'🌊'},{en:'forecast',es:'pronóstico',emoji:'📡'},
+{en:'temperature',es:'temperatura',emoji:'🌡️'},{en:'smog',es:'smog',emoji:'🌫️'},{en:'sleet',es:'aguanieve',emoji:'🌨️'},
+{en:'monsoon',es:'monzón',emoji:'🌧️'},{en:'heatwave',es:'ola calor',emoji:'🌡️'},{en:'cold front',es:'frente frío',emoji:'🥶'},
+{en:'visibility',es:'visibilidad',emoji:'👁️'},{en:'humidity',es:'humedad',emoji:'💧'},{en:'barometer',es:'barómetro',emoji:'📊'},
+{en:'freeze',es:'congelación',emoji:'🧊'},{en:'thaw',es:'deshielo',emoji:'☀️'},
+],
+transport:[
+{en:'car',es:'coche',emoji:'🚗'},{en:'bus',es:'autobús',emoji:'🚌'},{en:'train',es:'tren',emoji:'🚂'},
+{en:'airplane',es:'avión',emoji:'✈️'},{en:'bicycle',es:'bicicleta',emoji:'🚲'},{en:'motorcycle',es:'moto',emoji:'🏍️'},
+{en:'truck',es:'camión',emoji:'🚛'},{en:'boat',es:'bote',emoji:'🚤'},{en:'ship',es:'barco',emoji:'🚢'},
+{en:'helicopter',es:'helicóptero',emoji:'🚁'},{en:'subway',es:'metro',emoji:'🚇'},{en:'taxi',es:'taxi',emoji:'🚕'},
+{en:'ambulance',es:'ambulancia',emoji:'🚑'},{en:'fire truck',es:'camión de bomberos',emoji:'🚒'},{en:'scooter',es:'patinete',emoji:'🛴'},
+{en:'skateboard',es:'patineta',emoji:'🛹'},{en:'rocket',es:'cohete',emoji:'🚀'},{en:'canoe',es:'canoa',emoji:'🛶'},
+{en:'ferry',es:'ferri',emoji:'⛴️'},{en:'tram',es:'tranvía',emoji:'🚊'},{en:'trolley',es:'trolebús',emoji:'🚎'},
+{en:'cable car',es:'teleférico',emoji:'🚡'},{en:'sailboat',es:'velero',emoji:'⛵'},{en:'jet ski',es:'moto acuática',emoji:'🏄'},
+{en:'hovercraft',es:'aerodeslizador',emoji:'🚁'},{en:'segway',es:'segway',emoji:'🛴'},{en:'unicycle',es:'monociclo',emoji:'🏍️'},
+{en:'police car',es:'patrulla',emoji:'🚔'},{en:'garbage truck',es:'camión basura',emoji:'🗑️'},
+{en:'forklift',es:'montacargas',emoji:'🏗️'},{en:'tractor',es:'tractor',emoji:'🚜'},{en:'bulldozer',es:'buldócer',emoji:'🚜'},
+{en:'tow truck',es:'grúa',emoji:'🛞'},{en:'limousine',es:'limusina',emoji:'🚗'},{en:'convertible',es:'convertible',emoji:'🚗'},
+{en:'van',es:'camioneta',emoji:'🚐'},{en:'minivan',es:'minivan',emoji:'🚐'},{en:'glider',es:'planeador',emoji:'🪂'},
+{en:'zeppelin',es:'zepelín',emoji:'🎈'},{en:'submarine',es:'submarino',emoji:'🛳️'},{en:'jetski',es:'moto acuática',emoji:'🛥️'},
+{en:'rickshaw',es:'rickshaw',emoji:'🛺'},{en:'sled',es:'trineo',emoji:'🛷'},{en:'wagon',es:'vagón',emoji:'🚃'},
+],
+sports:[
+{en:'soccer',es:'fútbol',emoji:'⚽'},{en:'basketball',es:'baloncesto',emoji:'🏀'},{en:'tennis',es:'tenis',emoji:'🎾'},
+{en:'baseball',es:'béisbol',emoji:'⚾'},{en:'swimming',es:'natación',emoji:'🏊'},{en:'running',es:'correr',emoji:'🏃'},
+{en:'cycling',es:'ciclismo',emoji:'🚴'},{en:'boxing',es:'boxeo',emoji:'🥊'},{en:'volleyball',es:'voleibol',emoji:'🏐'},
+{en:'golf',es:'golf',emoji:'🏌️'},{en:'skiing',es:'esquí',emoji:'⛷️'},{en:'surfing',es:'surf',emoji:'🏄'},
+{en:'yoga',es:'yoga',emoji:'🧘'},{en:'dancing',es:'baile',emoji:'💃'},{en:'hockey',es:'hockey',emoji:'🏒'},
+{en:'table tennis',es:'ping pong',emoji:'🏓'},{en:'badminton',es:'bádminton',emoji:'🏸'},{en:'climbing',es:'escalada',emoji:'🧗'},
+{en:'wrestling',es:'lucha libre',emoji:'🤼'},{en:'fencing',es:'esgrima',emoji:'🤺'},{en:'archery',es:'tiro arco',emoji:'🏹'},
+{en:'skating',es:'patinaje',emoji:'⛸️'},{en:'bowling',es:'bolos',emoji:'🎳'},{en:'karate',es:'karate',emoji:'🥋'},
+{en:'rowing',es:'remo',emoji:'🚣'},{en:'horseback riding',es:'equitación',emoji:'🏇'},{en:'weightlifting',es:'pesas',emoji:'🏋️'},
+{en:'skydiving',es:'paracaidismo',emoji:'🪂'},{en:'gymnastics',es:'gimnasia',emoji:'🤸'},{en:'kickboxing',es:'kickboxing',emoji:'🥊'},
+{en:'judo',es:'yudo',emoji:'🥋'},{en:'canoeing',es:'piragüismo',emoji:'🛶'},{en:'kayaking',es:'kayak',emoji:'🛶'},
+{en:'snorkeling',es:'buceo',emoji:'🤿'},{en:'scuba diving',es:'buceo profundo',emoji:'🫧'},{en:'paragliding',es:'parapente',emoji:'🪂'},
+{en:'bungee jumping',es:'puenting',emoji:'🪢'},{en:'rock climbing',es:'escalada roca',emoji:'🧗'},{en:'ice skating',es:'patinaje hielo',emoji:'⛸️'},
+{en:'rollerblading',es:'patinaje línea',emoji:'🛼'},{en:'skateboarding',es:'patineta',emoji:'🛹'},{en:'hang gliding',es:'ala delta',emoji:'🪂'},
+{en:'marathon',es:'maratón',emoji:'🏃'},{en:'triathlon',es:'triatlón',emoji:'🏊'},{en:'snowboarding',es:'snowboard',emoji:'🏂'},
+],
+jobs:[
+{en:'doctor',es:'médico',emoji:'👨‍⚕️'},{en:'nurse',es:'enfermero',emoji:'👩‍⚕️'},{en:'teacher',es:'profesor',emoji:'👨‍🏫'},
+{en:'police',es:'policía',emoji:'👮'},{en:'firefighter',es:'bombero',emoji:'👨‍🚒'},{en:'pilot',es:'piloto',emoji:'👨‍✈️'},
+{en:'chef',es:'cocinero',emoji:'👨‍🍳'},{en:'farmer',es:'granjero',emoji:'👨‍🌾'},{en:'engineer',es:'ingeniero',emoji:'👨‍💻'},
+{en:'artist',es:'artista',emoji:'👨‍🎨'},{en:'musician',es:'músico',emoji:'🎵'},{en:'lawyer',es:'abogado',emoji:'👨‍⚖️'},
+{en:'scientist',es:'científico',emoji:'🔬'},{en:'writer',es:'escritor',emoji:'✍️'},{en:'actor',es:'actor',emoji:'🎭'},
+{en:'singer',es:'cantante',emoji:'🎤'},{en:'dancer',es:'bailarín',emoji:'💃'},{en:'photographer',es:'fotógrafo',emoji:'📷'},
+{en:'astronaut',es:'astronauta',emoji:'🚀'},{en:'judge',es:'juez',emoji:'👨‍⚖️'},{en:'dentist',es:'dentista',emoji:'🦷'},
+{en:'surgeon',es:'cirujano',emoji:'🔪'},{en:'architect',es:'arquitecto',emoji:'🏛️'},{en:'accountant',es:'contador',emoji:'🧮'},
+{en:'mechanic',es:'mecánico',emoji:'🔧'},{en:'electrician',es:'electricista',emoji:'⚡'},{en:'plumber',es:'plomero',emoji:'🔧'},
+{en:'carpenter',es:'carpintero',emoji:'🪚'},{en:'psychologist',es:'psicólogo',emoji:'🧠'},{en:'journalist',es:'periodista',emoji:'📰'},
+{en:'cashier',es:'cajero',emoji:'💵'},{en:'butcher',es:'carnicero',emoji:'🥩'},{en:'baker',es:'panadero',emoji:'🥖'},
+{en:'librarian',es:'bibliotecario',emoji:'📚'},{en:'paramedic',es:'paramédico',emoji:'🚑'},{en:'veterinarian',es:'veterinario',emoji:'🐾'},
+{en:'pharmacist',es:'farmacéutico',emoji:'💊'},{en:'optician',es:'óptico',emoji:'👓'},{en:'midwife',es:'partera',emoji:'🤱'},
+{en:'receptionist',es:'recepcionista',emoji:'💁'},{en:'security guard',es:'guardia seguridad',emoji:'🛡️'},{en:'janitor',es:'conserje',emoji:'🧹'},
+{en:'barber',es:'barbero',emoji:'💈'},{en:'hairdresser',es:'peluquero',emoji:'💇'},{en:'tailor',es:'sastre',emoji:'🧵'},
+{en:'translator',es:'traductor',emoji:'🌐'},{en:'programmer',es:'programador',emoji:'💻'},{en:'designer',es:'diseñador',emoji:'🎨'},
+{en:'pilot',es:'piloto',emoji:'✈️'},{en:'flight attendant',es:'asistente vuelo',emoji:'🛫'},{en:'astronomer',es:'astrónomo',emoji:'🔭'},
+{en:'archaeologist',es:'arqueólogo',emoji:'🏺'},{en:'zoologist',es:'zoólogo',emoji:'🦁'},
+],
+adjectives:[
+{en:'big',es:'grande',emoji:'🐘'},{en:'small',es:'pequeño',emoji:'🐭'},{en:'tall',es:'alto',emoji:'📏'},
+{en:'short',es:'bajo',emoji:'📐'},{en:'fast',es:'rápido',emoji:'🏃'},{en:'slow',es:'lento',emoji:'🐢'},
+{en:'hot',es:'caliente',emoji:'🌡️'},{en:'cold',es:'frío',emoji:'❄️'},{en:'happy',es:'feliz',emoji:'😊'},
+{en:'sad',es:'triste',emoji:'😢'},{en:'pretty',es:'bonito',emoji:'🌸'},{en:'ugly',es:'feo',emoji:'👹'},
+{en:'rich',es:'rico',emoji:'💰'},{en:'poor',es:'pobre',emoji:'😞'},{en:'young',es:'joven',emoji:'👶'},
+{en:'old',es:'viejo',emoji:'👴'},{en:'strong',es:'fuerte',emoji:'💪'},{en:'weak',es:'débil',emoji:'😩'},
+{en:'clean',es:'limpio',emoji:'🧹'},{en:'dirty',es:'sucio',emoji:'💩'},{en:'brave',es:'valiente',emoji:'🦸'},
+{en:'shy',es:'tímido',emoji:'😊'},{en:'funny',es:'gracioso',emoji:'😂'},{en:'serious',es:'serio',emoji:'🧐'},
+{en:'kind',es:'amable',emoji:'😇'},{en:'mean',es:'malo',emoji:'😈'},{en:'smart',es:'inteligente',emoji:'🧠'},
+{en:'gentle',es:'suave',emoji:'🤗'},{en:'lazy',es:'perezoso',emoji:'🦥'},{en:'busy',es:'ocupado',emoji:'🏃'},
+{en:'new',es:'nuevo',emoji:'🆕'},{en:'beautiful',es:'hermoso',emoji:'🌹'},{en:'handsome',es:'guapo',emoji:'😎'},
+{en:'clever',es:'astuto',emoji:'🦊'},{en:'honest',es:'honesto',emoji:'🤲'},{en:'generous',es:'generoso',emoji:'🎁'},
+{en:'selfish',es:'egoísta',emoji:'🤷'},{en:'polite',es:'educado',emoji:'🙇'},{en:'rude',es:'grosero',emoji:'🤬'},
+{en:'patient',es:'paciente',emoji:'🧘'},{en:'impatient',es:'impaciente',emoji:'😤'},{en:'curly',es:'rizado',emoji:'🦱'},
+{en:'straight',es:'lacio',emoji:'💇'},{en:'wet',es:'mojado',emoji:'💧'},{en:'dry',es:'seco',emoji:'🏜️'},
+{en:'sweet',es:'dulce',emoji:'🍬'},{en:'sour',es:'ácido',emoji:'🍋'},{en:'bitter',es:'amargo',emoji:'🧪'},
+{en:'salty',es:'salado',emoji:'🧂'},{en:'spicy',es:'picante',emoji:'🌶️'},{en:'empty',es:'vacío',emoji:'📭'},
+{en:'full',es:'lleno',emoji:'📦'},{en:'open',es:'abierto',emoji:'🚪'},{en:'closed',es:'cerrado',emoji:'🚪'},
+{en:'easy',es:'fácil',emoji:'👍'},{en:'difficult',es:'difícil',emoji:'👎'},{en:'important',es:'importante',emoji:'⭐'},
+{en:'necessary',es:'necesario',emoji:'✅'},{en:'possible',es:'posible',emoji:'🤞'},
+],
+verbs:[
+{en:'run',es:'correr',emoji:'🏃'},{en:'walk',es:'caminar',emoji:'🚶'},{en:'eat',es:'comer',emoji:'🍽️'},
+{en:'drink',es:'beber',emoji:'🥤'},{en:'sleep',es:'dormir',emoji:'😴'},{en:'read',es:'leer',emoji:'📖'},
+{en:'write',es:'escribir',emoji:'✍️'},{en:'speak',es:'hablar',emoji:'🗣️'},{en:'listen',es:'escuchar',emoji:'👂'},
+{en:'look',es:'mirar',emoji:'👀'},{en:'jump',es:'saltar',emoji:'🤸'},{en:'sit',es:'sentarse',emoji:'🪑'},
+{en:'stand',es:'pararse',emoji:'🧍'},{en:'give',es:'dar',emoji:'🎁'},{en:'take',es:'tomar',emoji:'✋'},
+{en:'make',es:'hacer',emoji:'🔨'},{en:'play',es:'jugar',emoji:'🎮'},{en:'swim',es:'nadar',emoji:'🏊'},
+{en:'cook',es:'cocinar',emoji:'🍳'},{en:'dance',es:'bailar',emoji:'💃'},{en:'fly',es:'volar',emoji:'✈️'},
+{en:'sing',es:'cantar',emoji:'🎤'},{en:'draw',es:'dibujar',emoji:'🎨'},{en:'paint',es:'pintar',emoji:'🖼️'},
+{en:'throw',es:'lanzar',emoji:'🤾'},{en:'catch',es:'atrapar',emoji:'🧤'},{en:'push',es:'empujar',emoji:'👉'},
+{en:'pull',es:'jalar',emoji:'👈'},{en:'open',es:'abrir',emoji:'🚪'},{en:'close',es:'cerrar',emoji:'🚪'},
+{en:'laugh',es:'reír',emoji:'😂'},{en:'cry',es:'llorar',emoji:'😭'},{en:'shout',es:'gritar',emoji:'🗣️'},
+{en:'teach',es:'enseñar',emoji:'👨‍🏫'},{en:'learn',es:'aprender',emoji:'📚'},{en:'buy',es:'comprar',emoji:'🛒'},
+{en:'sell',es:'vender',emoji:'💵'},{en:'build',es:'construir',emoji:'🏗️'},{en:'break',es:'romper',emoji:'💔'},
+{en:'wash',es:'lavar',emoji:'🧼'},{en:'clean',es:'limpiar',emoji:'🧹'},{en:'cut',es:'cortar',emoji:'✂️'},
+{en:'fix',es:'arreglar',emoji:'🔧'},{en:'whisper',es:'susurrar',emoji:'🤫'},{en:'scream',es:'gritar',emoji:'😱'},
+{en:'whistle',es:'silbar',emoji:'🎵'},{en:'clap',es:'aplaudir',emoji:'👏'},{en:'wave',es:'saludar',emoji:'👋'},
+{en:'point',es:'señalar',emoji:'👉'},{en:'knock',es:'tocar puerta',emoji:'🚪'},{en:'carry',es:'cargar',emoji:'💪'},
+{en:'lift',es:'levantar',emoji:'🏋️'},{en:'drop',es:'dejar caer',emoji:'📉'},{en:'cover',es:'cubrir',emoji:'🧢'},
+{en:'hide',es:'esconder',emoji:'🙈'},{en:'search',es:'buscar',emoji:'🔍'},{en:'find',es:'encontrar',emoji:'🔎'},
+{en:'choose',es:'elegir',emoji:'🤔'},{en:'decide',es:'decidir',emoji:'✅'},{en:'plan',es:'planear',emoji:'📋'},
+{en:'finish',es:'terminar',emoji:'🎯'},{en:'start',es:'empezar',emoji:'🚀'},{en:'continue',es:'continuar',emoji:'⏭️'},
+{en:'stop',es:'parar',emoji:'🛑'},{en:'wait',es:'esperar',emoji:'⏳'},{en:'arrive',es:'llegar',emoji:'🏁'},
+{en:'leave',es:'salir',emoji:'🚶'},{en:'enter',es:'entrar',emoji:'🚪'},{en:'cross',es:'cruzar',emoji:'🚧'},
+{en:'climb',es:'subir',emoji:'🧗'},{en:'slide',es:'deslizarse',emoji:'🛝'},{en:'roll',es:'rodar',emoji:'🔄'},
+{en:'spin',es:'girar',emoji:'🌀'},{en:'taste',es:'probar',emoji:'👅'},{en:'smell',es:'oler',emoji:'👃'},
+{en:'touch',es:'tocar',emoji:'✋'},{en:'feel',es:'sentir',emoji:'🤲'},
+],
+emotions:[
+{en:'happy',es:'feliz',emoji:'😊'},{en:'sad',es:'triste',emoji:'😢'},{en:'angry',es:'enojado',emoji:'😠'},
+{en:'scared',es:'asustado',emoji:'😱'},{en:'surprised',es:'sorprendido',emoji:'😲'},{en:'excited',es:'emocionado',emoji:'🤩'},
+{en:'nervous',es:'nervioso',emoji:'😰'},{en:'calm',es:'tranquilo',emoji:'🧘'},{en:'tired',es:'cansado',emoji:'😴'},
+{en:'bored',es:'aburrido',emoji:'😑'},{en:'confused',es:'confundido',emoji:'😕'},{en:'loved',es:'amado',emoji:'💖'},
+{en:'jealous',es:'celoso',emoji:'😒'},{en:'embarrassed',es:'avergonzado',emoji:'😳'},{en:'proud',es:'orgulloso',emoji:'🦁'},
+{en:'grateful',es:'agradecido',emoji:'🙏'},{en:'lonely',es:'solitario',emoji:'😔'},{en:'hopeful',es:'esperanzado',emoji:'🤞'},
+{en:'curious',es:'curioso',emoji:'🤔'},{en:'anxious',es:'ansioso',emoji:'😟'},{en:'guilty',es:'culpable',emoji:'😔'},
+{en:'ashamed',es:'avergonzado',emoji:'🙈'},{en:'cheerful',es:'alegre',emoji:'☺️'},{en:'furious',es:'furioso',emoji:'🤬'},
+{en:'terrified',es:'aterrado',emoji:'😨'},{en:'peaceful',es:'pacífico',emoji:'🕊️'},{en:'relaxed',es:'relajado',emoji:'😎'},
+{en:'amazed',es:'asombrado',emoji:'😲'},{en:'worried',es:'preocupado',emoji:'😥'},{en:'confident',es:'seguro',emoji:'😎'},{en:'insecure',es:'inseguro',emoji:'😟'},
+{en:'satisfied',es:'satisfecho',emoji:'😊'},{en:'disappointed',es:'decepcionado',emoji:'😞'},{en:'annoyed',es:'molesto',emoji:'😒'},
+{en:'sympathetic',es:'compasivo',emoji:'🤗'},{en:'indifferent',es:'indiferente',emoji:'😐'},{en:'overwhelmed',es:'abrumado',emoji:'😫'},
+{en:'homesick',es:'nostálgico',emoji:'🏠'},{en:'gloomy',es:'sombrío',emoji:'☁️'},{en:'ecstatic',es:'eufórico',emoji:'🤩'},
+{en:'shocked',es:'impactado',emoji:'😱'},
+],
+time:[
+{en:'morning',es:'mañana',emoji:'🌅'},{en:'afternoon',es:'tarde',emoji:'☀️'},{en:'evening',es:'atardecer',emoji:'🌆'},
+{en:'night',es:'noche',emoji:'🌙'},{en:'today',es:'hoy',emoji:'📅'},{en:'tomorrow',es:'mañana',emoji:'📅'},
+{en:'yesterday',es:'ayer',emoji:'📅'},{en:'week',es:'semana',emoji:'🗓️'},{en:'month',es:'mes',emoji:'📆'},
+{en:'year',es:'año',emoji:'📆'},{en:'hour',es:'hora',emoji:'⏰'},{en:'minute',es:'minuto',emoji:'⏱️'},
+{en:'second',es:'segundo',emoji:'⏱️'},{en:'day',es:'día',emoji:'🌞'},{en:'midnight',es:'medianoche',emoji:'🌜'},
+{en:'dawn',es:'amanecer',emoji:'🌅'},{en:'sunrise',es:'salida del sol',emoji:'🌄'},{en:'sunset',es:'puesta del sol',emoji:'🌇'},
+{en:'noon',es:'mediodía',emoji:'☀️'},{en:'dusk',es:'anochecer',emoji:'🌆'},{en:'twilight',es:'crepúsculo',emoji:'🌅'},
+{en:'moment',es:'momento',emoji:'⏳'},{en:'decade',es:'década',emoji:'📅'},{en:'century',es:'siglo',emoji:'🏛️'},
+{en:'season',es:'estación',emoji:'🍂'},{en:'spring',es:'primavera',emoji:'🌸'},{en:'summer',es:'verano',emoji:'☀️'},
+{en:'autumn',es:'otoño',emoji:'🍁'},{en:'winter',es:'invierno',emoji:'❄️'},{en:'schedule',es:'horario',emoji:'🗓️'},{en:'appointment',es:'cita',emoji:'📅'},
+{en:'deadline',es:'fecha límite',emoji:'⏰'},{en:'break',es:'descanso',emoji:'☕'},{en:'vacation',es:'vacaciones',emoji:'🏖️'},
+{en:'holiday',es:'día festivo',emoji:'🎉'},{en:'birthday',es:'cumpleaños',emoji:'🎂'},{en:'anniversary',es:'aniversario',emoji:'💍'},
+{en:'calendar',es:'calendario',emoji:'📅'},{en:'clock',es:'reloj',emoji:'🕐'},{en:'timer',es:'temporizador',emoji:'⏱️'},
+{en:'stopwatch',es:'cronómetro',emoji:'⏱️'},{en:'watch',es:'reloj pulsera',emoji:'⌚'},{en:'alarm',es:'alarma',emoji:'⏰'},
+],
+shapes:[
+{en:'circle',es:'círculo',emoji:'⭕'},{en:'square',es:'cuadrado',emoji:'🔲'},{en:'triangle',es:'triángulo',emoji:'🔺'},
+{en:'rectangle',es:'rectángulo',emoji:'📋'},{en:'diamond',es:'diamante',emoji:'💠'},{en:'star',es:'estrella',emoji:'⭐'},
+{en:'heart',es:'corazón',emoji:'❤️'},{en:'cross',es:'cruz',emoji:'❌'},{en:'arrow',es:'flecha',emoji:'➡️'},
+{en:'crescent',es:'media luna',emoji:'🌙'},{en:'oval',es:'óvalo',emoji:'🥚'},{en:'spiral',es:'espiral',emoji:'🌀'},
+{en:'cube',es:'cubo',emoji:'🧊'},{en:'cone',es:'cono',emoji:'🍦'},{en:'hexagon',es:'hexágono',emoji:'⬡'},
+{en:'pentagon',es:'pentágono',emoji:'⬠'},{en:'octagon',es:'octágono',emoji:'⯃'},{en:'cylinder',es:'cilindro',emoji:'🥫'},
+{en:'pyramid',es:'pirámide',emoji:'🔺'},{en:'sphere',es:'esfera',emoji:'🌍'},{en:'ring',es:'anillo',emoji:'💍'},
+{en:'line',es:'línea',emoji:'➖'},{en:'curve',es:'curva',emoji:'〰️'},{en:'angle',es:'ángulo',emoji:'📐'},{en:'arc',es:'arco',emoji:'🏹'},{en:'dot',es:'punto',emoji:'⏺️'},
+{en:'zigzag',es:'zigzag',emoji:'⚡'},{en:'checkmark',es:'marca',emoji:'✅'},{en:'infinity',es:'infinito',emoji:'♾️'},
+],
+music:[
+{en:'guitar',es:'guitarra',emoji:'🎸'},{en:'piano',es:'piano',emoji:'🎹'},{en:'drums',es:'batería',emoji:'🥁'},
+{en:'violin',es:'violín',emoji:'🎻'},{en:'flute',es:'flauta',emoji:'🎵'},{en:'trumpet',es:'trompeta',emoji:'🎺'},
+{en:'microphone',es:'micrófono',emoji:'🎤'},{en:'song',es:'canción',emoji:'🎵'},{en:'concert',es:'concierto',emoji:'🎶'},
+{en:'headphones',es:'audífonos',emoji:'🎧'},{en:'note',es:'nota musical',emoji:'🎵'},{en:'orchestra',es:'orquesta',emoji:'🎼'},
+{en:'band',es:'banda',emoji:'🎸'},{en:'singer',es:'cantante',emoji:'🎤'},{en:'saxophone',es:'saxofón',emoji:'🎷'},
+{en:'clarinet',es:'clarinete',emoji:'🎵'},{en:'harmonica',es:'armónica',emoji:'🎵'},{en:'cello',es:'violonchelo',emoji:'🎻'},
+{en:'harp',es:'arpa',emoji:'🪕'},{en:'tambourine',es:'pandereta',emoji:'🪘'},{en:'speaker',es:'bocina',emoji:'🔊'},
+{en:'album',es:'álbum',emoji:'💿'},{en:'music',es:'música',emoji:'🎵'},{en:'lyrics',es:'letra',emoji:'📝'},{en:'rhythm',es:'ritmo',emoji:'🥁'},
+{en:'melody',es:'melodía',emoji:'🎵'},{en:'harmony',es:'armonía',emoji:'🎵'},{en:'tune',es:'melodía',emoji:'🎵'},
+{en:'concert hall',es:'sala conciertos',emoji:'🏛️'},{en:'stage',es:'escenario',emoji:'🎭'},{en:'curtain',es:'telón',emoji:'🎭'},
+{en:'encore',es:'bis',emoji:'👏'},{en:'score',es:'partitura',emoji:'🎼'},{en:'composer',es:'compositor',emoji:'✍️'},
+{en:'conductor',es:'director',emoji:'🎵'},{en:'vinyl',es:'vinilo',emoji:'💿'},{en:'recording',es:'grabación',emoji:'🎙️'},
+],
+technology:[
+{en:'computer',es:'computadora',emoji:'💻'},{en:'phone',es:'teléfono',emoji:'📱'},{en:'tablet',es:'tableta',emoji:'📲'},
+{en:'internet',es:'internet',emoji:'🌐'},{en:'mouse',es:'ratón',emoji:'🖱️'},{en:'keyboard',es:'teclado',emoji:'⌨️'},
+{en:'screen',es:'pantalla',emoji:'🖥️'},{en:'printer',es:'impresora',emoji:'🖨️'},{en:'camera',es:'cámara',emoji:'📷'},
+{en:'charger',es:'cargador',emoji:'🔌'},{en:'battery',es:'batería',emoji:'🔋'},{en:'robot',es:'robot',emoji:'🤖'},
+{en:'drone',es:'dron',emoji:'🛸'},{en:'email',es:'correo',emoji:'📧'},{en:'software',es:'software',emoji:'💿'},
+{en:'hardware',es:'hardware',emoji:'🖥️'},{en:'website',es:'sitio web',emoji:'🌐'},{en:'app',es:'aplicación',emoji:'📱'},
+{en:'server',es:'servidor',emoji:'🖥️'},{en:'cloud',es:'nube',emoji:'☁️'},{en:'wifi',es:'wifi',emoji:'📶'},
+{en:'bluetooth',es:'bluetooth',emoji:'🔷'},{en:'sensor',es:'sensor',emoji:'📡'},{en:'scanner',es:'escáner',emoji:'📠'},
+{en:'chip',es:'chip',emoji:'💠'},{en:'database',es:'base datos',emoji:'🗄️'},{en:'algorithm',es:'algoritmo',emoji:'🔢'},
+{en:'bug',es:'error',emoji:'🐛'},{en:'password',es:'contraseña',emoji:'🔑'},{en:'username',es:'usuario',emoji:'👤'},
+{en:'download',es:'descargar',emoji:'⬇️'},{en:'upload',es:'subir',emoji:'⬆️'},{en:'update',es:'actualizar',emoji:'🔄'},
+{en:'backup',es:'copia seguridad',emoji:'💾'},{en:'firewall',es:'cortafuegos',emoji:'🧱'},{en:'virus',es:'virus',emoji:'🦠'},
+{en:'search engine',es:'buscador',emoji:'🔍'},{en:'browser',es:'navegador',emoji:'🌐'},{en:'streaming',es:'transmisión',emoji:'📺'},
+{en:'social media',es:'redes sociales',emoji:'📱'},{en:'notification',es:'notificación',emoji:'🔔'},
+],
+space:[
+{en:'sun',es:'sol',emoji:'☀️'},{en:'moon',es:'luna',emoji:'🌙'},{en:'star',es:'estrella',emoji:'⭐'},
+{en:'planet',es:'planeta',emoji:'🪐'},{en:'rocket',es:'cohete',emoji:'🚀'},{en:'astronaut',es:'astronauta',emoji:'🧑‍🚀'},
+{en:'galaxy',es:'galaxia',emoji:'🌌'},{en:'comet',es:'cometa',emoji:'☄️'},{en:'eclipse',es:'eclipse',emoji:'🌑'},
+{en:'telescope',es:'telescopio',emoji:'🔭'},{en:'satellite',es:'satélite',emoji:'🛰️'},{en:'meteor',es:'meteoro',emoji:'🌠'},
+{en:'universe',es:'universo',emoji:'🌌'},{en:'orbit',es:'órbita',emoji:'🔄'},{en:'asteroid',es:'asteroide',emoji:'☄️'},
+{en:'constellation',es:'constelación',emoji:'✨'},{en:'nebula',es:'nebulosa',emoji:'🌌'},{en:'black hole',es:'agujero negro',emoji:'🕳️'},
+{en:'space station',es:'estación espacial',emoji:'🛰️'},{en:'observatory',es:'observatorio',emoji:'🔭'},{en:'solar system',es:'sistema solar',emoji:'🌞'},
+{en:'spacecraft',es:'nave espacial',emoji:'🚀'},{en:'probe',es:'sonda',emoji:'📡'},{en:'lunar',es:'lunar',emoji:'🌙'},
+{en:'solar',es:'solar',emoji:'☀️'},{en:'solar panel',es:'panel solar',emoji:'🔆'},{en:'launch',es:'lanzamiento',emoji:'🚀'},
+{en:'spaceship',es:'nave',emoji:'🛸'},{en:'alien',es:'alienígena',emoji:'👽'},{en:'UFO',es:'OVNI',emoji:'🛸'},
+{en:'starlight',es:'luz estrella',emoji:'✨'},{en:'cosmos',es:'cosmos',emoji:'🌌'},{en:'astronomy',es:'astronomía',emoji:'🔭'},
+{en:'astronomer',es:'astrónomo',emoji:'🧑‍🔬'},{en:'crater',es:'cráter',emoji:'🌕'},{en:'gravity',es:'gravedad',emoji:'🧲'},
+],
+places:[
+{en:'hospital',es:'hospital',emoji:'🏥'},{en:'school',es:'escuela',emoji:'🏫'},{en:'park',es:'parque',emoji:'🌳'},
+{en:'beach',es:'playa',emoji:'🏖️'},{en:'museum',es:'museo',emoji:'🏛️'},{en:'library',es:'biblioteca',emoji:'📚'},
+{en:'store',es:'tienda',emoji:'🏪'},{en:'restaurant',es:'restaurante',emoji:'🍽️'},{en:'church',es:'iglesia',emoji:'⛪'},
+{en:'bank',es:'banco',emoji:'🏦'},{en:'cinema',es:'cine',emoji:'🎬'},{en:'airport',es:'aeropuerto',emoji:'✈️'},
+{en:'stadium',es:'estadio',emoji:'🏟️'},{en:'market',es:'mercado',emoji:'🏬'},{en:'gym',es:'gimnasio',emoji:'🏋️'},
+{en:'zoo',es:'zoológico',emoji:'🦁'},{en:'temple',es:'templo',emoji:'🛕'},{en:'castle',es:'castillo',emoji:'🏰'},
+{en:'palace',es:'palacio',emoji:'🏛️'},{en:'bridge',es:'puente',emoji:'🌉'},{en:'tower',es:'torre',emoji:'🗼'},
+{en:'fountain',es:'fuente',emoji:'⛲'},{en:'monument',es:'monumento',emoji:'🗽'},{en:'harbor',es:'puerto',emoji:'⛵'},
+{en:'port',es:'puerto',emoji:'🛳️'},{en:'lighthouse',es:'faro',emoji:'🗼'},{en:'train station',es:'estación tren',emoji:'🚉'},
+{en:'bus stop',es:'parada bus',emoji:'🚏'},{en:'parking lot',es:'estacionamiento',emoji:'🅿️'},{en:'court',es:'cancha',emoji:'🏟️'},
+{en:'club',es:'club',emoji:'🎵'},{en:'bar',es:'bar',emoji:'🍺'},{en:'cafe',es:'cafetería',emoji:'☕'},
+{en:'bakery',es:'panadería',emoji:'🥖'},{en:'butcher shop',es:'carnicería',emoji:'🥩'},{en:'bookstore',es:'librería',emoji:'📚'},
+{en:'jewelry store',es:'joyería',emoji:'💍'},{en:'toy store',es:'juguetería',emoji:'🧸'},{en:'pet store',es:'tienda mascotas',emoji:'🐾'},
+{en:'amusement park',es:'parque diversiones',emoji:'🎢'},{en:'aquarium',es:'acuario',emoji:'🐠'},{en:'botanical garden',es:'jardín botánico',emoji:'🌺'},
+],
+kitchen:[
+{en:'oven',es:'horno',emoji:'🔥'},{en:'stove',es:'estufa',emoji:'🍳'},{en:'fridge',es:'nevera',emoji:'🧊'},
+{en:'microwave',es:'microondas',emoji:'📟'},{en:'knife',es:'cuchillo',emoji:'🔪'},{en:'fork',es:'tenedor',emoji:'🍴'},
+{en:'spoon',es:'cuchara',emoji:'🥄'},{en:'plate',es:'plato',emoji:'🍽️'},{en:'cup',es:'taza',emoji:'☕'},
+{en:'pot',es:'olla',emoji:'🥘'},{en:'pan',es:'sartén',emoji:'🍳'},{en:'toaster',es:'tostadora',emoji:'🍞'},
+{en:'kettle',es:'hervidor',emoji:'🫖'},{en:'blender',es:'licuadora',emoji:'🥤'},{en:'cutting board',es:'tabla de cortar',emoji:'🥘'},
+{en:'dishwasher',es:'lavaplatos',emoji:'🧼'},{en:'grater',es:'rallador',emoji:'🧀'},{en:'funnel',es:'embudo',emoji:'🔻'},
+{en:'colander',es:'colador',emoji:'🥬'},{en:'peeler',es:'pelador',emoji:'🥕'},{en:'whisk',es:'batidor',emoji:'🥣'},
+{en:'rolling pin',es:'rodillo',emoji:'🥟'},{en:'measuring cup',es:'taza medidora',emoji:'🥛'},{en:'apron',es:'delantal',emoji:'👨‍🍳'},
+{en:'oven mitt',es:'guante horno',emoji:'🧤'},{en:'ladle',es:'cucharón',emoji:'🥄'},{en:'tongs',es:'pinzas',emoji:'🥢'},
+{en:'spatula',es:'espátula',emoji:'🍳'},{en:'mixing bowl',es:'tazón mezclar',emoji:'🥣'},{en:'baking sheet',es:'bandeja hornear',emoji:'🍪'},
+{en:'muffin tin',es:'molde panqués',emoji:'🧁'},{en:'food processor',es:'procesador comida',emoji:'🥘'},{en:'slow cooker',es:'olla lenta',emoji:'🍲'},
+{en:'pressure cooker',es:'olla presión',emoji:'🫕'},{en:'rice cooker',es:'arrocera',emoji:'🍚'},{en:'strainer',es:'colador',emoji:'🥬'},
+{en:'measuring spoon',es:'cuchara medir',emoji:'🥄'},{en:'cookie cutter',es:'cortador galletas',emoji:'⭐'},{en:'bottle opener',es:'abrebotellas',emoji:'🍾'},
+{en:'can opener',es:'abrelatas',emoji:'🥫'},{en:'corkscrew',es:'sacacorchos',emoji:'🍷'},{en:'meat tenderizer',es:'ablandador carne',emoji:'🥩'},
+{en:'thermos',es:'termo',emoji:'🧴'},{en:'lunchbox',es:'lonchera',emoji:'📦'},{en:'water bottle',es:'botella agua',emoji:'💧'},
+],
+bathroom:[
+{en:'toilet',es:'inodoro',emoji:'🚽'},{en:'sink',es:'lavabo',emoji:'🚿'},{en:'shower',es:'ducha',emoji:'🚿'},
+{en:'bathtub',es:'bañera',emoji:'🛁'},{en:'mirror',es:'espejo',emoji:'🪞'},{en:'towel',es:'toalla',emoji:'🧴'},
+{en:'soap',es:'jabón',emoji:'🧼'},{en:'shampoo',es:'champú',emoji:'🧴'},{en:'toothbrush',es:'cepillo dental',emoji:'🪥'},
+{en:'toothpaste',es:'pasta dental',emoji:'🪥'},{en:'comb',es:'peine',emoji:'🪮'},{en:'hairdryer',es:'secador',emoji:'💨'},
+{en:'scale',es:'báscula',emoji:'⚖️'},{en:'sponge',es:'esponja',emoji:'🧽'},{en:'plunger',es:'bombeador',emoji:'🚽'},
+{en:'trash can',es:'basurero',emoji:'🗑️'},{en:'medicine cabinet',es:'botiquín',emoji:'💊'},{en:'towel rack',es:'toallero',emoji:'🧴'},
+{en:'bath mat',es:'tapete baño',emoji:'🟫'},{en:'shower cap',es:'gorro ducha',emoji:'🧢'},{en:'loofah',es:'estropajo',emoji:'🧽'},
+{en:'moisturizer',es:'crema',emoji:'🧴'},{en:'deodorant',es:'desodorante',emoji:'🫧'},{en:'tissue',es:'pañuelo',emoji:'🧻'},{en:'mouthwash',es:'enjuague bucal',emoji:'🧴'},{en:'floss',es:'hilo dental',emoji:'🪥'},
+{en:'cotton swab',es:'hisopo',emoji:'🪥'},{en:'razor',es:'rasuradora',emoji:'🪒'},{en:'shaving cream',es:'crema afeitar',emoji:'🧴'},
+{en:'tweezers',es:'pinzas',emoji:'🔧'},{en:'nail file',es:'lima uñas',emoji:'💅'},{en:'nail clippers',es:'cortaúñas',emoji:'💅'},
+{en:'tissue box',es:'caja pañuelos',emoji:'📦'},{en:'toilet paper',es:'papel higiénico',emoji:'🧻'},{en:'air freshener',es:'ambientador',emoji:'🌸'},
+{en:'plunger',es:'desatascador',emoji:'🚽'},{en:'bucket',es:'cubo',emoji:'🪣'},{en:'mop',es:'trapeador',emoji:'🧹'},
+{en:'broom',es:'escoba',emoji:'🧹'},{en:'dustpan',es:'recogedor',emoji:'🧹'},{en:'trash bag',es:'bolsa basura',emoji:'🗑️'},
+],
+furniture:[
+{en:'bed',es:'cama',emoji:'🛏️'},{en:'table',es:'mesa',emoji:'🪑'},{en:'chair',es:'silla',emoji:'🪑'},
+{en:'sofa',es:'sofá',emoji:'🛋️'},{en:'desk',es:'escritorio',emoji:'🪑'},{en:'shelf',es:'estante',emoji:'📚'},
+{en:'cabinet',es:'gabinete',emoji:'🗄️'},{en:'dresser',es:'cómoda',emoji:'🏪'},{en:'lamp',es:'lámpara',emoji:'💡'},
+{en:'mirror',es:'espejo',emoji:'🪞'},{en:'rug',es:'alfombra',emoji:'🧶'},{en:'curtain',es:'cortina',emoji:'🪟'},
+{en:'pillow',es:'almohada',emoji:'🛏️'},{en:'blanket',es:'manta',emoji:'🧶'},{en:'wardrobe',es:'armario',emoji:'👗'},
+{en:'bookshelf',es:'librero',emoji:'📚'},{en:'stool',es:'banco',emoji:'🪑'},{en:'bench',es:'banca',emoji:'🪑'},
+{en:'hammock',es:'hamaca',emoji:'🛌'},{en:'rocking chair',es:'mecedora',emoji:'🪑'},{en:'footrest',es:'reposapiés',emoji:'🦶'},
+{en:'nightstand',es:'buró',emoji:'🛏️'},{en:'coffee table',es:'mesa centro',emoji:'🪑'},{en:'coat rack',es:'perchero',emoji:'🧥'},
+{en:'umbrella stand',es:'paragüero',emoji:'🌂'},{en:'cushion',es:'cojín',emoji:'🛋️'},{en:'throw pillow',es:'cojín decorativo',emoji:'🛋️'},
+{en:'ottoman',es:'otomano',emoji:'🪑'},{en:'recliner',es:'sillón reclinable',emoji:'🪑'},{en:'futon',es:'futón',emoji:'🛌'},
+{en:'bunk bed',es:'cama litera',emoji:'🛏️'},{en:'crib',es:'cuna',emoji:'🛏️'},{en:'changing table',es:'cambiador',emoji:'👶'},
+{en:'vanity',es:'tocador',emoji:'💄'},{en:'bar stool',es:'taburete',emoji:'🪑'},{en:'folding chair',es:'silla plegable',emoji:'🪑'},
+{en:'bean bag',es:'saco de frijoles',emoji:'🛋️'},{en:'floor lamp',es:'lámpara piso',emoji:'💡'},{en:'chandelier',es:'araña',emoji:'💡'},
+{en:'ceiling fan',es:'ventilador techo',emoji:'🌀'},
+],
+drinks:[
+{en:'water',es:'agua',emoji:'💧'},{en:'milk',es:'leche',emoji:'🥛'},{en:'juice',es:'jugo',emoji:'🧃'},
+{en:'coffee',es:'café',emoji:'☕'},{en:'tea',es:'té',emoji:'🫖'},{en:'soda',es:'gaseosa',emoji:'🥤'},
+{en:'beer',es:'cerveza',emoji:'🍺'},{en:'wine',es:'vino',emoji:'🍷'},{en:'lemonade',es:'limonada',emoji:'🍋'},
+{en:'smoothie',es:'batido',emoji:'🥤'},{en:'hot chocolate',es:'chocolate caliente',emoji:'☕'},{en:'milkshake',es:'malteada',emoji:'🥤'},
+{en:'cola',es:'cola',emoji:'🥤'},{en:'coconut water',es:'agua de coco',emoji:'🥥'},{en:'orange juice',es:'jugo naranja',emoji:'🍊'},
+{en:'apple juice',es:'jugo manzana',emoji:'🍎'},{en:'iced tea',es:'té helado',emoji:'🫖'},{en:'energy drink',es:'bebida energética',emoji:'⚡'},
+{en:'cocktail',es:'cóctel',emoji:'🍸'},{en:'champagne',es:'champán',emoji:'🍾'},{en:'sparkling water',es:'agua gasificada',emoji:'💧'},{en:'tonic water',es:'agua tónica',emoji:'💧'},
+{en:'ginger ale',es:'ginger ale',emoji:'🥤'},{en:'root beer',es:'cerveza raíz',emoji:'🥤'},{en:'matcha',es:'matcha',emoji:'🍵'},
+{en:'bubble tea',es:'té burbujas',emoji:'🧋'},{en:'horchata',es:'horchata',emoji:'🥛'},{en:'coffee',es:'café',emoji:'☕'},
+{en:'espresso',es:'espresso',emoji:'☕'},{en:'latte',es:'latte',emoji:'☕'},{en:'cappuccino',es:'capuchino',emoji:'☕'},
+{en:'frappuccino',es:'frappé',emoji:'☕'},{en:'mocha',es:'moca',emoji:'☕'},{en:'soda water',es:'agua mineral',emoji:'🥤'},
+],
+fruits:[
+{en:'apple',es:'manzana',emoji:'🍎'},{en:'banana',es:'plátano',emoji:'🍌'},{en:'orange',es:'naranja',emoji:'🍊'},
+{en:'grape',es:'uva',emoji:'🍇'},{en:'strawberry',es:'fresa',emoji:'🍓'},{en:'watermelon',es:'sandía',emoji:'🍉'},
+{en:'pineapple',es:'piña',emoji:'🍍'},{en:'mango',es:'mango',emoji:'🥭'},{en:'kiwi',es:'kiwi',emoji:'🥝'},
+{en:'lemon',es:'limón',emoji:'🍋'},{en:'cherry',es:'cereza',emoji:'🍒'},{en:'peach',es:'durazno',emoji:'🍑'},
+{en:'pear',es:'pera',emoji:'🍐'},{en:'coconut',es:'coco',emoji:'🥥'},{en:'papaya',es:'papaya',emoji:'🍈'},
+{en:'blueberry',es:'arándano',emoji:'🫐'},{en:'raspberry',es:'frambuesa',emoji:'🫐'},{en:'avocado',es:'aguacate',emoji:'🥑'},
+{en:'passion fruit',es:'maracuyá',emoji:'🍈'},{en:'dragon fruit',es:'pitaya',emoji:'🐉'},{en:'pomegranate',es:'granada',emoji:'🫐'},
+{en:'fig',es:'higo',emoji:'🫐'},{en:'plum',es:'ciruela',emoji:'🫐'},{en:'apricot',es:'albaricoque',emoji:'🍑'},
+{en:'nectarine',es:'nectarina',emoji:'🍑'},{en:'grapefruit',es:'toronja',emoji:'🍊'},{en:'lime',es:'lima',emoji:'🍋'},
+{en:'tangerine',es:'mandarina',emoji:'🍊'},{en:'melon',es:'melón',emoji:'🍈'},{en:'boysenberry',es:'frambuesa negra',emoji:'🫐'},{en:'cranberry',es:'arándano rojo',emoji:'🫐'},
+{en:'gooseberry',es:'grosella',emoji:'🫐'},{en:'lychee',es:'lichi',emoji:'🍈'},{en:'dragonfruit',es:'pitaya',emoji:'🐉'},
+{en:'jackfruit',es:'yaca',emoji:'🍈'},{en:'plantain',es:'plátano macho',emoji:'🍌'},{en:'date',es:'dátil',emoji:'🫐'},
+{en:'prune',es:'ciruela pasa',emoji:'🫐'},{en:'raisin',es:'pasa',emoji:'🍇'},
+],
+vegetables:[
+{en:'carrot',es:'zanahoria',emoji:'🥕'},{en:'broccoli',es:'brócoli',emoji:'🥦'},{en:'tomato',es:'tomate',emoji:'🍅'},
+{en:'potato',es:'papa',emoji:'🥔'},{en:'onion',es:'cebolla',emoji:'🧅'},{en:'garlic',es:'ajo',emoji:'🧄'},
+{en:'lettuce',es:'lechuga',emoji:'🥬'},{en:'cucumber',es:'pepino',emoji:'🥒'},{en:'corn',es:'maíz',emoji:'🌽'},
+{en:'mushroom',es:'champiñón',emoji:'🍄'},{en:'spinach',es:'espinaca',emoji:'🥬'},{en:'pumpkin',es:'calabaza',emoji:'🎃'},
+{en:'pea',es:'guisante',emoji:'🫛'},{en:'bean',es:'frijol',emoji:'🫘'},{en:'pepper',es:'pimiento',emoji:'🫑'},
+{en:'celery',es:'apio',emoji:'🥬'},{en:'radish',es:'rábano',emoji:'🫛'},{en:'beet',es:'remolacha',emoji:'🫑'},
+{en:'eggplant',es:'berenjena',emoji:'🍆'},{en:'zucchini',es:'calabacín',emoji:'🥒'},{en:'squash',es:'ayote',emoji:'🎃'},
+{en:'asparagus',es:'espárrago',emoji:'🥬'},{en:'cabbage',es:'repollo',emoji:'🥬'},{en:'kale',es:'col rizada',emoji:'🥬'},
+{en:'cauliflower',es:'coliflor',emoji:'🥦'},{en:'ginger',es:'jengibre',emoji:'🫚'},{en:'cilantro',es:'cilantro',emoji:'🌿'},
+{en:'parsley',es:'perejil',emoji:'🌿'},{en:'turnip',es:'nabo',emoji:'🫛'},{en:'rutabaga',es:'colinabo',emoji:'🫛'},
+{en:'sweet potato',es:'camote',emoji:'🍠'},{en:'yam',es:'ñame',emoji:'🍠'},{en:'artichoke',es:'alcachofa',emoji:'🥬'},
+{en:'brussel sprout',es:'col de bruselas',emoji:'🥬'},{en:'okra',es:'ocra',emoji:'🥬'},{en:'chive',es:'cebollín',emoji:'🌿'},
+{en:'basil',es:'albahaca',emoji:'🌿'},{en:'oregano',es:'orégano',emoji:'🌿'},{en:'thyme',es:'tomillo',emoji:'🌿'},
+{en:'rosemary',es:'romero',emoji:'🌿'},{en:'mint',es:'menta',emoji:'🌿'},{en:'jalapeno',es:'jalapeño',emoji:'🌶️'},
+{en:'habanero',es:'habanero',emoji:'🌶️'},{en:'soybean',es:'soya',emoji:'🫘'},{en:'lentil',es:'lenteja',emoji:'🫘'},
+{en:'chickpea',es:'garbanzo',emoji:'🫘'},
+],
+sea_animals:[
+{en:'dolphin',es:'delfín',emoji:'🐬'},{en:'shark',es:'tiburón',emoji:'🦈'},{en:'whale',es:'ballena',emoji:'🐋'},
+{en:'octopus',es:'pulpo',emoji:'🐙'},{en:'seahorse',es:'caballito de mar',emoji:'🐠'},{en:'starfish',es:'estrella de mar',emoji:'⭐'},
+{en:'jellyfish',es:'medusa',emoji:'🪸'},{en:'crab',es:'cangrejo',emoji:'🦀'},{en:'lobster',es:'langosta',emoji:'🦞'},
+{en:'shrimp',es:'camarón',emoji:'🦐'},{en:'seal',es:'foca',emoji:'🦭'},{en:'penguin',es:'pingüino',emoji:'🐧'},
+{en:'clownfish',es:'pez payaso',emoji:'🐠'},{en:'swordfish',es:'pez espada',emoji:'🐟'},{en:'coral',es:'coral',emoji:'🪸'},
+{en:'squid',es:'calamar',emoji:'🦑'},{en:'manta ray',es:'raya manta',emoji:'🌊'},{en:'eel',es:'anguila',emoji:'🐍'},
+{en:'walrus',es:'morsa',emoji:'🦭'},{en:'manatee',es:'manatí',emoji:'🐋'},{en:'pufferfish',es:'pez globo',emoji:'🐡'},
+{en:'oyster',es:'ostra',emoji:'🦪'},{en:'barnacle',es:'percebe',emoji:'🪸'},{en:'sea turtle',es:'tortuga marina',emoji:'🐢'},
+{en:'orca',es:'orca',emoji:'🐬'},{en:'nautilus',es:'nautilo',emoji:'🐚'},{en:'clam',es:'almeja',emoji:'🐚'},
+{en:'mussel',es:'mejillón',emoji:'🦪'},{en:'scallop',es:'vieira',emoji:'🦪'},{en:'dolphin',es:'delfín',emoji:'🐬'},
+{en:'beluga',es:'beluga',emoji:'🐋'},{en:'narwhal',es:'narval',emoji:'🦄'},{en:'stingray',es:'raya',emoji:'🌊'},
+{en:'anemone',es:'anémona',emoji:'🌺'},{en:'urchin',es:'erizo mar',emoji:'🟣'},
+],
+insects:[
+{en:'butterfly',es:'mariposa',emoji:'🦋'},{en:'bee',es:'abeja',emoji:'🐝'},{en:'ant',es:'hormiga',emoji:'🐜'},
+{en:'ladybug',es:'mariquita',emoji:'🐞'},{en:'spider',es:'araña',emoji:'🕷️'},{en:'caterpillar',es:'oruga',emoji:'🐛'},
+{en:'dragonfly',es:'libélula',emoji:'🪰'},{en:'grasshopper',es:'saltamontes',emoji:'🦗'},{en:'firefly',es:'luciérnaga',emoji:'✨'},
+{en:'mosquito',es:'mosquito',emoji:'🦟'},{en:'cockroach',es:'cucaracha',emoji:'🪳'},{en:'snail',es:'caracol',emoji:'🐌'},
+{en:'worm',es:'gusano',emoji:'🪱'},{en:'cricket',es:'grillo',emoji:'🦗'},{en:'beetle',es:'escarabajo',emoji:'🪲'},
+{en:'centipede',es:'ciempiés',emoji:'🐛'},{en:'scorpion',es:'escorpión',emoji:'🦂'},{en:'mantis',es:'mantis',emoji:'🪲'},
+{en:'termite',es:'termita',emoji:'🪲'},{en:'flea',es:'pulga',emoji:'🐕'},{en:'tick',es:'garrapata',emoji:'🐕'},
+{en:'wasp',es:'avispa',emoji:'🐝'},{en:'hornet',es:'avispón',emoji:'🐝'},{en:'moth',es:'polilla',emoji:'🦋'},{en:'larva',es:'larva',emoji:'🐛'},{en:'pupa',es:'pupa',emoji:'🫛'},
+{en:'millipede',es:'milpiés',emoji:'🐛'},{en:'roach',es:'cucaracha',emoji:'🪳'},{en:'silkworm',es:'gusano seda',emoji:'🪱'},
+{en:'tick',es:'garrapata',emoji:'🕷️'},{en:'flea',es:'pulga',emoji:'🦟'},
+],
+tools:[
+{en:'hammer',es:'martillo',emoji:'🔨'},{en:'screwdriver',es:'destornillador',emoji:'🪛'},{en:'wrench',es:'llave inglesa',emoji:'🔧'},
+{en:'pliers',es:'alicates',emoji:'🛠️'},{en:'saw',es:'sierra',emoji:'🪚'},{en:'drill',es:'taladro',emoji:'🔩'},
+{en:'tape measure',es:'cinta métrica',emoji:'📏'},{en:'axe',es:'hacha',emoji:'🪓'},{en:'ladder',es:'escalera',emoji:'🪜'},
+{en:'paintbrush',es:'brocha',emoji:'🎨'},{en:'bucket',es:'cubo',emoji:'🪣'},{en:'rope',es:'cuerda',emoji:'🪢'},
+{en:'flashlight',es:'linterna',emoji:'🔦'},{en:'nail',es:'clavo',emoji:'🔩'},{en:'level',es:'nivel',emoji:'📏'},
+{en:'chisel',es:'cincel',emoji:'🪚'},{en:'file',es:'lima',emoji:'🛠️'},{en:'clamp',es:'prensa',emoji:'🛠️'},
+{en:'sandpaper',es:'lija',emoji:'📄'},{en:'crowbar',es:'palanca',emoji:'🔧'},{en:'shovel',es:'pala',emoji:'🪣'},
+{en:'pickaxe',es:'pico',emoji:'⛏️'},{en:'wheelbarrow',es:'carretilla',emoji:'🛞'},{en:'putty knife',es:'espátula',emoji:'🔧'},
+{en:'pocket knife',es:'navaja',emoji:'🔪'},{en:'measuring tape',es:'cinta medir',emoji:'📏'},{en:'mallet',es:'mazo',emoji:'🔨'},
+{en:'spirit level',es:'nivel burbuja',emoji:'📏'},{en:'square tool',es:'escuadra',emoji:'📐'},{en:'utility knife',es:'cúter',emoji:'🔪'},
+{en:'wire cutter',es:'cortacables',emoji:'🔧'},{en:'soldering iron',es:'cautín',emoji:'🔩'},{en:'vise',es:'tornillo banco',emoji:'🔧'},
+{en:'workbench',es:'banco trabajo',emoji:'🛠️'},{en:'toolbox',es:'caja herramientas',emoji:'🧰'},{en:'tool belt',es:'cinturón herramientas',emoji:'🛠️'},
+{en:'safety goggles',es:'gafas seguridad',emoji:'🥽'},{en:'ear protection',es:'protección oídos',emoji:'🎧'},{en:'dust mask',es:'mascarilla polvo',emoji:'😷'},
+{en:'glue gun',es:'pistola pegamento',emoji:'🔫'},
+],
+holidays:[
+{en:'christmas',es:'navidad',emoji:'🎄'},{en:'easter',es:'pascua',emoji:'🥚'},{en:'halloween',es:'halloween',emoji:'🎃'},
+{en:'new year',es:'año nuevo',emoji:'🎉'},{en:'birthday',es:'cumpleaños',emoji:'🎂'},{en:'valentine',es:'san valentín',emoji:'❤️'},
+{en:'thanksgiving',es:'acción de gracias',emoji:'🦃'},{en:'carnival',es:'carnaval',emoji:'🎭'},{en:'wedding',es:'boda',emoji:'💒'},
+{en:'party',es:'fiesta',emoji:'🎉'},{en:'parade',es:'desfile',emoji:'🎪'},{en:'fireworks',es:'fuegos artificiales',emoji:'🎆'},
+{en:'confetti',es:'confeti',emoji:'🎊'},{en:'balloon',es:'globo',emoji:'🎈'},{en:'hanukkah',es:'janucá',emoji:'🕎'},
+{en:'diwali',es:'diwali',emoji:'🪔'},{en:'ramadan',es:'ramadán',emoji:'🌙'},{en:'costume',es:'disfraz',emoji:'🎭'},
+{en:'feast',es:'banquete',emoji:'🍗'},{en:'wreath',es:'corona',emoji:'🎄'},{en:'ornament',es:'adorno',emoji:'🎄'},
+{en:'carol',es:'villancico',emoji:'🎵'},{en:'toast',es:'brindis',emoji:'🥂'},{en:'invitation',es:'invitación',emoji:'💌'},
+{en:'gift',es:'regalo',emoji:'🎁'},{en:'celebration',es:'celebración',emoji:'🎉'},{en:'tradition',es:'tradición',emoji:'📜'},
+{en:'culture',es:'cultura',emoji:'🎭'},{en:'feast',es:'banquete',emoji:'🍗'},{en:'festival',es:'festival',emoji:'🎪'},
+{en:'decorate',es:'decorar',emoji:'🎄'},{en:'reunion',es:'reunión familiar',emoji:'👪'},{en:'ceremony',es:'ceremonia',emoji:'🎊'},
+{en:'ritual',es:'ritual',emoji:'🕯️'},{en:'blessing',es:'bendición',emoji:'🙏'},{en:'offering',es:'ofrenda',emoji:'🎁'},
+{en:'display',es:'exhibición',emoji:'🎆'},{en:'lantern',es:'linterna',emoji:'🏮'},{en:'candle',es:'vela',emoji:'🕯️'},
+],
+grammar:[
+{en:'I',es:'yo',emoji:'👤'},{en:'you',es:'tú',emoji:'👥'},{en:'he',es:'él',emoji:'👨'},
+{en:'she',es:'ella',emoji:'👩'},{en:'it',es:'eso',emoji:'🎯'},{en:'we',es:'nosotros',emoji:'🤝'},
+{en:'they',es:'ellos',emoji:'👥'},{en:'this',es:'esto',emoji:'👈'},{en:'that',es:'eso',emoji:'👉'},
+{en:'a',es:'un/una',emoji:'🅰️'},{en:'an',es:'un/una',emoji:'🅰️'},{en:'the',es:'el/la',emoji:'🏆'},
+{en:'and',es:'y',emoji:'➕'},{en:'but',es:'pero',emoji:'➖'},{en:'or',es:'o',emoji:'❓'},
+{en:'in',es:'en',emoji:'📥'},{en:'on',es:'sobre',emoji:'📍'},{en:'at',es:'en',emoji:'🎯'},
+{en:'with',es:'con',emoji:'🤲'},{en:'for',es:'para',emoji:'🎁'},{en:'is',es:'es',emoji:'✅'},
+{en:'are',es:'son/están',emoji:'✅'},{en:'am',es:'soy/estoy',emoji:'✅'},{en:'have',es:'tener',emoji:'🖐️'},
+{en:'not',es:'no',emoji:'🚫'},{en:'do',es:'hago/ hacer',emoji:'🤷'},{en:'does',es:'hace',emoji:'🤷'},
+{en:'did',es:'hizo',emoji:'🤷'},{en:'can',es:'poder',emoji:'💪'},{en:'could',es:'podría',emoji:'🤔'},
+{en:'will',es:'va a',emoji:'🔮'},{en:'would',es:'haría',emoji:'🤷'},{en:'should',es:'debería',emoji:'✅'},
+{en:'may',es:'puede que',emoji:'🤞'},{en:'must',es:'debe',emoji:'⚠️'},{en:'hello',es:'hola',emoji:'👋'},
+{en:'goodbye',es:'adiós',emoji:'👋'},{en:'please',es:'por favor',emoji:'🙏'},{en:'sorry',es:'lo siento',emoji:'😔'},
+{en:'thank you',es:'gracias',emoji:'🙏'},{en:'yes',es:'sí',emoji:'👍'},{en:'no',es:'no',emoji:'👎'},{en:'why',es:'por qué',emoji:'🤔'},{en:'because',es:'porque',emoji:'💡'},
+{en:'if',es:'si',emoji:'❓'},{en:'then',es:'entonces',emoji:'▶️'},{en:'when',es:'cuando',emoji:'⏰'},
+{en:'where',es:'dónde',emoji:'📍'},{en:'what',es:'qué',emoji:'❓'},{en:'who',es:'quién',emoji:'👤'},
+{en:'how',es:'cómo',emoji:'❓'},{en:'which',es:'cuál',emoji:'🤷'},{en:'whose',es:'de quién',emoji:'🧑'},
+{en:'how many',es:'cuántos',emoji:'🔢'},{en:'how much',es:'cuánto',emoji:'💰'},{en:'there',es:'allí',emoji:'📍'},
+{en:'here',es:'aquí',emoji:'👇'},{en:'always',es:'siempre',emoji:'🔄'},{en:'never',es:'nunca',emoji:'🚫'},
+{en:'sometimes',es:'a veces',emoji:'🕐'},{en:'often',es:'a menudo',emoji:'🔄'},{en:'usually',es:'usualmente',emoji:'📅'},
+{en:'seldom',es:'raramente',emoji:'🕰️'},{en:'already',es:'ya',emoji:'✅'},{en:'yet',es:'todavía',emoji:'⏳'},
+{en:'still',es:'aún',emoji:'🔄'},{en:'just',es:'justo',emoji:'🎯'},{en:'very',es:'muy',emoji:'💯'},
+{en:'too',es:'también',emoji:'➕'},{en:'also',es:'también',emoji:'🤝'},{en:'only',es:'solo',emoji:'1️⃣'},
+{en:'really',es:'realmente',emoji:'💯'},{en:'maybe',es:'tal vez',emoji:'🤷'},{en:'perhaps',es:'quizás',emoji:'🤔'},
+{en:'about',es:'cerca de',emoji:'🔄'},{en:'above',es:'arriba',emoji:'⬆️'},{en:'below',es:'abajo',emoji:'⬇️'},
+{en:'inside',es:'adentro',emoji:'🏠'},{en:'outside',es:'afuera',emoji:'🌳'},{en:'between',es:'entre',emoji:'↔️'},
+{en:'next to',es:'junto a',emoji:'👉'},{en:'under',es:'debajo',emoji:'⬇️'},{en:'over',es:'encima',emoji:'⬆️'},
+{en:'behind',es:'detrás',emoji:'🔙'},{en:'in front of',es:'enfrente',emoji:'👀'},
+],
+daily_routine:[
+{en:'wake up',es:'despertarse',emoji:'🌅'},{en:'get up',es:'levantarse',emoji:'🛏️'},
+{en:'brush teeth',es:'cepillarse dientes',emoji:'🪥'},{en:'take shower',es:'ducharse',emoji:'🚿'},
+{en:'get dressed',es:'vestirse',emoji:'👔'},{en:'have breakfast',es:'desayunar',emoji:'🥞'},
+{en:'go to school',es:'ir a la escuela',emoji:'🏫'},{en:'come back',es:'volver',emoji:'🔙'},
+{en:'have lunch',es:'almorzar',emoji:'🥪'},{en:'do homework',es:'hacer tarea',emoji:'📚'},
+{en:'watch TV',es:'ver TV',emoji:'📺'},{en:'have dinner',es:'cenar',emoji:'🍲'},
+{en:'take a bath',es:'bañarse',emoji:'🛁'},{en:'go to bed',es:'ir a la cama',emoji:'😴'},
+{en:'set alarm',es:'poner alarma',emoji:'⏰'},{en:'comb hair',es:'peinarse',emoji:'💇'},
+{en:'wash face',es:'lavarse cara',emoji:'🧼'},{en:'brush hair',es:'cepillarse pelo',emoji:'💇'},
+{en:'make bed',es:'tender cama',emoji:'🛏️'},{en:'feed pet',es:'alimentar mascota',emoji:'🐕'},
+{en:'water plants',es:'regar plantas',emoji:'🌿'},{en:'take out trash',es:'sacar basura',emoji:'🗑️'},
+{en:'lock door',es:'cerrar puerta',emoji:'🔒'},{en:'turn off lights',es:'apagar luces',emoji:'💡'},{en:'snooze',es:'posponer',emoji:'⏰'},
+{en:'stretch',es:'estirarse',emoji:'🤸'},{en:'meditate',es:'meditar',emoji:'🧘'},{en:'pray',es:'rezar',emoji:'🙏'},
+{en:'pack lunch',es:'preparar almuerzo',emoji:'🥪'},{en:'walk dog',es:'pasear perro',emoji:'🐕'},{en:'check mail',es:'revisar correo',emoji:'📧'},
+{en:'pay bills',es:'pagar cuentas',emoji:'💵'},{en:'iron clothes',es:'planchar ropa',emoji:'👔'},{en:'fold laundry',es:'doblar ropa',emoji:'👕'},
+{en:'sweep floor',es:'barrer piso',emoji:'🧹'},{en:'mop floor',es:'trapear piso',emoji:'🧹'},{en:'do dishes',es:'lavar platos',emoji:'🍽️'},
+{en:'take out trash',es:'sacar basura',emoji:'🗑️'},{en:'water plants',es:'regar plantas',emoji:'🌱'},{en:'feed pet',es:'alimentar mascota',emoji:'🐱'},
+{en:'lock house',es:'cerrar casa',emoji:'🔒'},{en:'turn off PC',es:'apagar PC',emoji:'💻'},{en:'charge phone',es:'cargar teléfono',emoji:'📱'},
+],
+travel:[
+{en:'airport',es:'aeropuerto',emoji:'🛫'},{en:'suitcase',es:'maleta',emoji:'🧳'},
+{en:'passport',es:'pasaporte',emoji:'🛂'},{en:'ticket',es:'boleto',emoji:'🎟️'},
+{en:'hotel',es:'hotel',emoji:'🏨'},{en:'reservation',es:'reservación',emoji:'📋'},
+{en:'flight',es:'vuelo',emoji:'✈️'},{en:'destination',es:'destino',emoji:'📍'},
+{en:'luggage',es:'equipaje',emoji:'🧳'},{en:'backpack',es:'mochila',emoji:'🎒'},
+{en:'map',es:'mapa',emoji:'🗺️'},{en:'souvenir',es:'recuerdo',emoji:'🎁'},
+{en:'guide',es:'guía',emoji:'🧭'},{en:'trip',es:'viaje',emoji:'🚀'},
+{en:'tourist',es:'turista',emoji:'📸'},{en:'beach',es:'playa',emoji:'🏖️'},
+{en:'museum',es:'museo',emoji:'🏛️'},{en:'culture',es:'cultura',emoji:'🎭'},
+{en:'customs',es:'aduana',emoji:'🛃'},{en:'boarding',es:'abordando',emoji:'🎫'},
+{en:'delay',es:'demora',emoji:'⏳'},{en:'cancellation',es:'cancelación',emoji:'🚫'},
+{en:'currency',es:'moneda',emoji:'💱'},{en:'traveler',es:'viajero',emoji:'🧑‍✈️'},
+{en:'accommodation',es:'alojamiento',emoji:'🏨'},{en:'itinerary',es:'itinerario',emoji:'📋'},
+{en:'travel agency',es:'agencia viajes',emoji:'🏢'},{en:'departure',es:'salida',emoji:'🛫'},{en:'arrival',es:'llegada',emoji:'🛬'},
+{en:'layover',es:'escala',emoji:'⏳'},{en:'non-stop',es:'directo',emoji:'✈️'},{en:'round trip',es:'ida y vuelta',emoji:'🔄'},
+{en:'one-way',es:'solo ida',emoji:'➡️'},{en:'duty-free',es:'libre impuestos',emoji:'🛍️'},{en:'exchange rate',es:'tipo cambio',emoji:'💱'},
+{en:'travel insurance',es:'seguro viaje',emoji:'🛡️'},{en:'visa',es:'visa',emoji:'🛂'},{en:'vaccination',es:'vacunación',emoji:'💉'},
+{en:'phrase book',es:'libro frases',emoji:'📖'},{en:'hostel',es:'hostal',emoji:'🏚️'},{en:'resort',es:'resort',emoji:'🏖️'},
+{en:'sightseeing',es:'turismo',emoji:'👀'},{en:'excursion',es:'excursión',emoji:'🚌'},{en:'guidebook',es:'guía turística',emoji:'📚'},
+],
+restaurant:[
+{en:'menu',es:'menú',emoji:'📜'},{en:'waiter',es:'mesero',emoji:'👨‍🍳'},
+{en:'order',es:'ordenar',emoji:'📝'},{en:'table',es:'mesa',emoji:'🍽️'},
+{en:'knife',es:'cuchillo',emoji:'🔪'},{en:'fork',es:'tenedor',emoji:'🍴'},
+{en:'spoon',es:'cuchara',emoji:'🥄'},{en:'plate',es:'plato',emoji:'🍽️'},
+{en:'glass',es:'vaso',emoji:'🥛'},{en:'napkin',es:'servilleta',emoji:'🧻'},
+{en:'bill',es:'cuenta',emoji:'🧾'},{en:'tip',es:'propina',emoji:'💵'},
+{en:'chef',es:'cocinero',emoji:'👨‍🍳'},{en:'dessert',es:'postre',emoji:'🍰'},
+{en:'beverage',es:'bebida',emoji:'🥤'},{en:'appetizer',es:'aperitivo',emoji:'🥟'},
+{en:'main course',es:'plato principal',emoji:'🍝'},{en:'side dish',es:'acompañante',emoji:'🥗'},
+{en:'takeout',es:'para llevar',emoji:'🛍️'},{en:'delivery',es:'domicilio',emoji:'🛵'},
+{en:'kitchen',es:'cocina',emoji:'🍳'},{en:'host',es:'anfitrión',emoji:'🤵'},
+{en:'menu item',es:'platillo',emoji:'🥘'},{en:'dine-in',es:'comer aquí',emoji:'🍽️'},{en:'to-go',es:'para llevar',emoji:'🛍️'},
+{en:'special',es:'especial',emoji:'⭐'},{en:'daily special',es:'especial del día',emoji:'📅'},{en:'starter',es:'entrada',emoji:'🥟'},
+{en:'entree',es:'plato fuerte',emoji:'🍖'},{en:'side',es:'guarnición',emoji:'🥗'},{en:'sauce',es:'salsa',emoji:'🫙'},
+{en:'dressing',es:'aderezo',emoji:'🥗'},{en:'grill',es:'parrilla',emoji:'🔥'},{en:'fried',es:'frito',emoji:'🍟'},
+{en:'baked',es:'horneado',emoji:'🥖'},{en:'steamed',es:'vapor',emoji:'♨️'},{en:'boiled',es:'hervido',emoji:'🫖'},
+{en:'roasted',es:'asado',emoji:'🍗'},{en:'raw',es:'crudo',emoji:'🥩'},{en:'vegan',es:'vegano',emoji:'🌱'},
+{en:'vegetarian',es:'vegetariano',emoji:'🥬'},{en:'gluten-free',es:'sin gluten',emoji:'🌾'},{en:'allergy',es:'alergia',emoji:'⚠️'},
+],
+office:[
+{en:'desk',es:'escritorio',emoji:'🪑'},{en:'chair',es:'silla',emoji:'🪑'},
+{en:'computer',es:'computadora',emoji:'💻'},{en:'keyboard',es:'teclado',emoji:'⌨️'},
+{en:'mouse',es:'ratón',emoji:'🖱️'},{en:'printer',es:'impresora',emoji:'🖨️'},
+{en:'paper',es:'papel',emoji:'📄'},{en:'pen',es:'bolígrafo',emoji:'🖊️'},
+{en:'pencil',es:'lápiz',emoji:'✏️'},{en:'stapler',es:'engrapadora',emoji:'📎'},
+{en:'folder',es:'carpeta',emoji:'📁'},{en:'notebook',es:'cuaderno',emoji:'📓'},
+{en:'calendar',es:'calendario',emoji:'📅'},{en:'clock',es:'reloj',emoji:'🕐'},
+{en:'meeting',es:'reunión',emoji:'🤝'},{en:'email',es:'correo',emoji:'📧'},
+{en:'colleague',es:'colega',emoji:'👥'},{en:'boss',es:'jefe',emoji:'👔'},
+{en:'project',es:'proyecto',emoji:'📋'},{en:'report',es:'reporte',emoji:'📊'},
+{en:'deadline',es:'fecha límite',emoji:'⏰'},{en:'schedule',es:'horario',emoji:'📅'},
+{en:'intern',es:'pasante',emoji:'🧑‍💼'},{en:'copy machine',es:'fotocopiadora',emoji:'🖨️'},
+{en:'filing cabinet',es:'archivero',emoji:'🗄️'},{en:'whiteboard',es:'pizarrón blanco',emoji:'📝'},
+{en:'bulletin board',es:'tablero anuncios',emoji:'📌'},{en:'paper clip',es:'clip',emoji:'📎'},{en:'rubber band',es:'liga',emoji:'📿'},
+{en:'hole puncher',es:'perforadora',emoji:'📄'},{en:'tape',es:'cinta adhesiva',emoji:'📎'},{en:'scotch tape',es:'cinta transparente',emoji:'📎'},
+{en:'glue stick',es:'pegamento barra',emoji:'🧴'},{en:'envelope',es:'sobre',emoji:'✉️'},{en:'stamp',es:'estampilla',emoji:'💌'},
+{en:'letter',es:'carta',emoji:'💌'},{en:'memo',es:'memorando',emoji:'📋'},{en:'briefcase',es:'maletín',emoji:'💼'},
+{en:'business card',es:'tarjeta presentación',emoji:'🪪'},{en:'name tag',es:'gafete',emoji:'🪪'},{en:'badge',es:'credencial',emoji:'🪪'},
+{en:'conference room',es:'sala juntas',emoji:'🏢'},{en:'water cooler',es:'enfriador agua',emoji:'💧'},{en:'break room',es:'sala descanso',emoji:'☕'},
+],
+toys:[
+{en:'doll',es:'muñeca',emoji:'🪆'},{en:'ball',es:'pelota',emoji:'⚽'},
+{en:'car',es:'carro',emoji:'🚗'},{en:'train',es:'tren',emoji:'🚂'},
+{en:'puzzle',es:'rompecabezas',emoji:'🧩'},{en:'blocks',es:'bloques',emoji:'🧱'},
+{en:'teddy bear',es:'osito de peluche',emoji:'🧸'},{en:'kite',es:'cometa',emoji:'🪁'},
+{en:'yo-yo',es:'yoyo',emoji:'🪀'},{en:'drum',es:'tambor',emoji:'🥁'},
+{en:'robot',es:'robot',emoji:'🤖'},{en:'dinosaur',es:'dinosaurio',emoji:'🦕'},
+{en:'helicopter',es:'helicóptero',emoji:'🚁'},{en:'boat',es:'barco',emoji:'⛵'},
+{en:'coloring book',es:'libro colorear',emoji:'🎨'},{en:'board game',es:'juego de mesa',emoji:'🎲'},
+{en:'marble',es:'canica',emoji:'🔮'},{en:'jump rope',es:'cuerda saltar',emoji:'🪢'},
+{en:'action figure',es:'figura acción',emoji:'🦸'},{en:'plushie',es:'peluche',emoji:'🧸'},
+{en:'trampoline',es:'trampolín',emoji:'🤸'},{en:'slide',es:'resbaladilla',emoji:'🛝'},
+{en:'swing',es:'columpio',emoji:'🎠'},{en:'sandbox',es:'arenero',emoji:'🏖️'},
+{en:'playhouse',es:'casita',emoji:'🏠'},{en:'stuffed animal',es:'peluche',emoji:'🧸'},
+{en:'race track',es:'pista carreras',emoji:'🏁'},{en:'remote control',es:'control remoto',emoji:'🎮'},{en:'bubble blower',es:'burbujas',emoji:'🫧'},
+{en:'slime',es:'slime',emoji:'🟢'},{en:'play dough',es:'plastilina',emoji:'🟣'},{en:'finger paint',es:'pintura dedos',emoji:'🎨'},
+{en:'building blocks',es:'bloques construcción',emoji:'🧱'},{en:'dominoes',es:'dominó',emoji:'🎲'},{en:'cards',es:'cartas',emoji:'🃏'},
+{en:'checkers',es:'damas',emoji:'🟥'},{en:'chess',es:'ajedrez',emoji:'♟️'},{en:'bingo',es:'bingo',emoji:'🎱'},
+{en:'pinwheel',es:'molinillo',emoji:'🌀'},{en:'balloon animal',es:'animal globo',emoji:'🎈'},{en:'water gun',es:'pistola agua',emoji:'🔫'},
+],
+pets:[
+{en:'leash',es:'correa',emoji:'🦮'},{en:'collar',es:'collar',emoji:'📿'},
+{en:'bowl',es:'tazón',emoji:'🥣'},{en:'pet food',es:'comida mascotas',emoji:'🥫'},
+{en:'vet',es:'veterinario',emoji:'🏥'},{en:'cage',es:'jaula',emoji:'🦜'},
+{en:'aquarium',es:'pecera',emoji:'🪸'},{en:'grooming',es:'aseo',emoji:'✂️'},
+{en:'bed',es:'cama mascota',emoji:'🛏️'},{en:'toy',es:'juguete',emoji:'🧸'},
+{en:'scratching post',es:'rascador',emoji:'🐱'},{en:'litter box',es:'caja arena',emoji:'📦'},
+{en:'carrier',es:'transportadora',emoji:'🧳'},{en:'pet store',es:'tienda mascotas',emoji:'🏪'},
+{en:'adoption',es:'adopción',emoji:'🐕'},{en:'microchip',es:'microchip',emoji:'💠'},
+{en:'treat',es:'premio',emoji:'🦴'},{en:'pet hair',es:'pelo mascota',emoji:'🐾'},
+{en:'dog house',es:'casa perro',emoji:'🏠'},{en:'pet carrier',es:'transportadora',emoji:'🧳'},
+{en:'pet shampoo',es:'champú mascota',emoji:'🧴'},{en:'flea collar',es:'collar pulgas',emoji:'📿'},{en:'pet bed',es:'cama mascota',emoji:'🛏️'},
+{en:'water dispenser',es:'dispensador agua',emoji:'💧'},{en:'food dispenser',es:'dispensador comida',emoji:'⚙️'},{en:'pet gate',es:'puerta mascota',emoji:'🚧'},
+{en:'pet stroller',es:'carriola mascota',emoji:'👶'},{en:'pet tag',es:'placa',emoji:'🪪'},
+],
+health:[
+{en:'doctor',es:'doctor',emoji:'👨‍⚕️'},{en:'nurse',es:'enfermera',emoji:'👩‍⚕️'},
+{en:'hospital',es:'hospital',emoji:'🏥'},{en:'medicine',es:'medicina',emoji:'💊'},
+{en:'pill',es:'pastilla',emoji:'💊'},{en:'fever',es:'fiebre',emoji:'🌡️'},
+{en:'cough',es:'tos',emoji:'🤧'},{en:'headache',es:'dolor de cabeza',emoji:'🤕'},
+{en:'stomachache',es:'dolor de estómago',emoji:'🤢'},{en:'bandage',es:'venda',emoji:'🩹'},
+{en:'thermometer',es:'termómetro',emoji:'🌡️'},{en:'ambulance',es:'ambulancia',emoji:'🚑'},
+{en:'check-up',es:'revisión',emoji:'🩺'},{en:'dentist',es:'dentista',emoji:'🦷'},
+{en:'syrup',es:'jarabe',emoji:'🧴'},{en:'rest',es:'descanso',emoji:'😴'},
+{en:'vaccine',es:'vacuna',emoji:'💉'},{en:'surgery',es:'cirugía',emoji:'🔪'},
+{en:'prescription',es:'receta',emoji:'📋'},{en:'allergy',es:'alergia',emoji:'🤧'},
+{en:'pain',es:'dolor',emoji:'😣'},{en:'wound',es:'herida',emoji:'🩹'},
+{en:'clinic',es:'clínica',emoji:'🏥'},{en:'pharmacy',es:'farmacia',emoji:'💊'},
+{en:'ambulance',es:'ambulancia',emoji:'🚑'},{en:'therapy',es:'terapia',emoji:'🛋️'},{en:'physician',es:'médico general',emoji:'👨‍⚕️'},
+{en:'specialist',es:'especialista',emoji:'🔬'},{en:'surgeon',es:'cirujano',emoji:'🔪'},{en:'pediatrician',es:'pediatra',emoji:'👶'},
+{en:'cardiologist',es:'cardiólogo',emoji:'❤️'},{en:'dermatologist',es:'dermatólogo',emoji:'🧴'},{en:'orthopedist',es:'ortopedista',emoji:'🦴'},
+{en:'psychiatrist',es:'psiquiatra',emoji:'🧠'},{en:'symptom',es:'síntoma',emoji:'🤒'},{en:'diagnosis',es:'diagnóstico',emoji:'📋'},
+{en:'treatment',es:'tratamiento',emoji:'💊'},{en:'therapy',es:'terapia',emoji:'🛋️'},{en:'rehabilitation',es:'rehabilitación',emoji:'🏋️'},
+{en:'injection',es:'inyección',emoji:'💉'},{en:'IV',es:'suero',emoji:'💉'},{en:'X-ray',es:'rayos X',emoji:'🩻'},
+{en:'MRI',es:'resonancia',emoji:'🩻'},{en:'CT scan',es:'tomografía',emoji:'🩻'},
+],
+science:[
+{en:'microscope',es:'microscopio',emoji:'🔬'},{en:'telescope',es:'telescopio',emoji:'🔭'},
+{en:'experiment',es:'experimento',emoji:'🧪'},{en:'lab',es:'laboratorio',emoji:'🧫'},
+{en:'beaker',es:'vaso precipitado',emoji:'🧪'},{en:'magnet',es:'imán',emoji:'🧲'},
+{en:'gravity',es:'gravedad',emoji:'🌍'},{en:'energy',es:'energía',emoji:'⚡'},
+{en:'force',es:'fuerza',emoji:'💪'},{en:'motion',es:'movimiento',emoji:'🏃'},
+{en:'light',es:'luz',emoji:'💡'},{en:'sound',es:'sonido',emoji:'🔊'},
+{en:'heat',es:'calor',emoji:'🔥'},{en:'electricity',es:'electricidad',emoji:'⚡'},
+{en:'planet',es:'planeta',emoji:'🪐'},{en:'cell',es:'célula',emoji:'🧬'},
+{en:'density',es:'densidad',emoji:'⚖️'},{en:'atom',es:'átomo',emoji:'⚛️'},
+{en:'molecule',es:'molécula',emoji:'🧪'},{en:'element',es:'elemento',emoji:'🧪'},
+{en:'oxygen',es:'oxígeno',emoji:'💨'},{en:'hydrogen',es:'hidrógeno',emoji:'💧'},
+{en:'chemical',es:'químico',emoji:'🧪'},{en:'reaction',es:'reacción',emoji:'⚡'},
+{en:'temperature',es:'temperatura',emoji:'🌡️'},{en:'microbe',es:'microbio',emoji:'🦠'},{en:'virus',es:'virus',emoji:'🧬'},
+{en:'bacteria',es:'bacteria',emoji:'🦠'},{en:'fossil',es:'fósil',emoji:'🪨'},{en:'evolution',es:'evolución',emoji:'🧬'},
+{en:'DNA',es:'ADN',emoji:'🧬'},{en:'gene',es:'gen',emoji:'🧬'},{en:'microorganism',es:'microorganismo',emoji:'🔬'},
+{en:'petri dish',es:'placa Petri',emoji:'🧪'},{en:'test tube',es:'tubo ensayo',emoji:'🧪'},{en:'scale',es:'balanza',emoji:'⚖️'},
+{en:'laser',es:'láser',emoji:'🔦'},{en:'magnetism',es:'magnetismo',emoji:'🧲'},{en:'friction',es:'fricción',emoji:'🔥'},
+{en:'velocity',es:'velocidad',emoji:'🚀'},{en:'acceleration',es:'aceleración',emoji:'🚀'},{en:'pressure',es:'presión',emoji:'💨'},
+{en:'volume',es:'volumen',emoji:'🧊'},{en:'mass',es:'masa',emoji:'⚖️'},
+],
+math:[
+{en:'number',es:'número',emoji:'🔢'},{en:'addition',es:'suma',emoji:'➕'},
+{en:'subtraction',es:'resta',emoji:'➖'},{en:'multiplication',es:'multiplicación',emoji:'✖️'},
+{en:'division',es:'división',emoji:'➗'},{en:'equals',es:'igual',emoji:'🟰'},
+{en:'zero',es:'cero',emoji:'0️⃣'},{en:'circle',es:'círculo',emoji:'⭕'},
+{en:'square',es:'cuadrado',emoji:'🟥'},{en:'triangle',es:'triángulo',emoji:'🔺'},
+{en:'plus',es:'más',emoji:'➕'},{en:'minus',es:'menos',emoji:'➖'},
+{en:'times',es:'por',emoji:'✖️'},{en:'divided by',es:'dividido por',emoji:'➗'},
+{en:'count',es:'contar',emoji:'🔢'},{en:'measure',es:'medir',emoji:'📏'},
+{en:'ruler',es:'regla',emoji:'📏'},{en:'calculator',es:'calculadora',emoji:'🧮'},
+{en:'graph',es:'gráfica',emoji:'📊'},{en:'fraction',es:'fracción',emoji:'½'},
+{en:'decimal',es:'decimal',emoji:'0️⃣'},{en:'percent',es:'porcentaje',emoji:'💯'},
+{en:'geometry',es:'geometría',emoji:'📐'},{en:'algebra',es:'álgebra',emoji:'➗'},
+{en:'equation',es:'ecuación',emoji:'🟰'},{en:'percentage',es:'porcentaje',emoji:'💯'},{en:'ratio',es:'razón',emoji:'➗'},
+{en:'probability',es:'probabilidad',emoji:'🎲'},{en:'statistics',es:'estadística',emoji:'📊'},{en:'average',es:'promedio',emoji:'📊'},
+{en:'median',es:'mediana',emoji:'📊'},{en:'mode',es:'moda',emoji:'📊'},{en:'range',es:'rango',emoji:'↔️'},
+{en:'variable',es:'variable',emoji:'❓'},{en:'constant',es:'constante',emoji:'🔢'},{en:'function',es:'función',emoji:'📈'},
+{en:'derivative',es:'derivada',emoji:'📈'},{en:'integral',es:'integral',emoji:'📐'},
+],
+geography:[
+{en:'mountain',es:'montaña',emoji:'🏔️'},{en:'river',es:'río',emoji:'🏞️'},
+{en:'ocean',es:'océano',emoji:'🌊'},{en:'lake',es:'lago',emoji:'🏞️'},
+{en:'valley',es:'valle',emoji:'⛰️'},{en:'desert',es:'desierto',emoji:'🏜️'},
+{en:'forest',es:'bosque',emoji:'🌲'},{en:'island',es:'isla',emoji:'🏝️'},
+{en:'volcano',es:'volcán',emoji:'🌋'},{en:'waterfall',es:'cascada',emoji:'💧'},
+{en:'continent',es:'continente',emoji:'🌍'},{en:'country',es:'país',emoji:'🗺️'},
+{en:'capital',es:'capital',emoji:'🏛️'},{en:'border',es:'frontera',emoji:'🚧'},
+{en:'climate',es:'clima',emoji:'🌤️'},{en:'latitude',es:'latitud',emoji:'🌐'},
+{en:'longitude',es:'longitud',emoji:'🌐'},{en:'equator',es:'ecuador',emoji:'🌍'},
+{en:'pole',es:'polo',emoji:'🧊'},{en:'peninsula',es:'península',emoji:'🌅'},
+{en:'plateau',es:'meseta',emoji:'🏔️'},{en:'coast',es:'costa',emoji:'🏖️'},
+{en:'coral reef',es:'arrecife',emoji:'🪸'},{en:'delta',es:'delta',emoji:'🌊'},
+{en:'tropics',es:'trópicos',emoji:'🌴'},{en:'geyser',es:'géiser',emoji:'💨'},{en:'archipelago',es:'archipiélago',emoji:'🏝️'},
+{en:'atoll',es:'atolón',emoji:'🏝️'},{en:'gorge',es:'cañón',emoji:'⛰️'},{en:'strait',es:'estrecho',emoji:'🌊'},
+{en:'isthmus',es:'istmo',emoji:'🌍'},{en:'plain',es:'llanura',emoji:'🌾'},{en:'fjord',es:'fiordo',emoji:'🏔️'},
+{en:'mesa',es:'meseta',emoji:'🏜️'},{en:'dune',es:'duna',emoji:'🏜️'},{en:'oasis',es:'oasis',emoji:'🌴'},
+{en:'reef',es:'arrecife',emoji:'🪸'},{en:'coral',es:'coral',emoji:'🪸'},{en:'current',es:'corriente',emoji:'🌊'},
+{en:'tributary',es:'afluente',emoji:'💧'},{en:'glacier',es:'glaciar',emoji:'🏔️'},{en:'iceberg',es:'iceberg',emoji:'🧊'},
+{en:'timberline',es:'límite árboles',emoji:'🌲'},{en:'equator',es:'ecuador',emoji:'🌍'},{en:'hemisphere',es:'hemisferio',emoji:'🌏'},
+],
+construction:[
+{en:'hammer',es:'martillo',emoji:'🔨'},{en:'nail',es:'clavo',emoji:'📌'},
+{en:'saw',es:'sierra',emoji:'🪚'},{en:'screwdriver',es:'destornillador',emoji:'🪛'},
+{en:'screw',es:'tornillo',emoji:'🔩'},{en:'wrench',es:'llave inglesa',emoji:'🔧'},
+{en:'drill',es:'taladro',emoji:'🛠️'},{en:'ladder',es:'escalera',emoji:'🪜'},
+{en:'helmet',es:'casco',emoji:'⛑️'},{en:'brick',es:'ladrillo',emoji:'🧱'},
+{en:'cement',es:'cemento',emoji:'🧱'},{en:'pipe',es:'tubo',emoji:'🔧'},
+{en:'wire',es:'cable',emoji:'🔌'},{en:'paint',es:'pintura',emoji:'🎨'},
+{en:'wood',es:'madera',emoji:'🪵'},{en:'scaffold',es:'andamio',emoji:'🏗️'},
+{en:'crane',es:'grúa',emoji:'🏗️'},{en:'worker',es:'trabajador',emoji:'👷'},
+{en:'blueprint',es:'plano',emoji:'📐'},{en:'beam',es:'viga',emoji:'🏗️'},
+{en:'foundation',es:'cimientos',emoji:'🏚️'},{en:'column',es:'columna',emoji:'🏛️'},
+{en:'roof',es:'techo',emoji:'🏠'},{en:'tile',es:'azulejo',emoji:'🧱'},
+{en:'insulation',es:'aislante',emoji:'🧊'},{en:'concrete',es:'concreto',emoji:'🧱'},{en:'mortar',es:'mortero',emoji:'🧱'},
+{en:'drywall',es:'tablaroca',emoji:'🧱'},{en:'stud',es:'poste',emoji:'🪵'},{en:'joist',es:'vigueta',emoji:'🪵'},
+{en:'rafter',es:'viga techo',emoji:'🏠'},{en:'shingle',es:'teja',emoji:'🏠'},{en:'gutter',es:'canaleta',emoji:'🏠'},
+{en:'downspout',es:'bajante',emoji:'🏠'},{en:'siding',es:'revestimiento',emoji:'🧱'},{en:'insulation foam',es:'espuma aislante',emoji:'🧊'},
+{en:'caulk',es:'sellador',emoji:'🧴'},{en:'sealant',es:'sellante',emoji:'🧴'},{en:'expansion joint',es:'junta expansión',emoji:'🧱'},
+{en:'foundation',es:'cimientos',emoji:'🏗️'},{en:'rebar',es:'varilla',emoji:'🔩'},{en:'plywood',es:'contrachapado',emoji:'🪵'},
+{en:'drain pipe',es:'tubo drenaje',emoji:'🔧'},{en:'junction box',es:'caja conexión',emoji:'📦'},
+],
+community:[
+{en:'school',es:'escuela',emoji:'🏫'},{en:'hospital',es:'hospital',emoji:'🏥'},
+{en:'library',es:'biblioteca',emoji:'📚'},{en:'bank',es:'banco',emoji:'🏦'},
+{en:'post office',es:'oficina postal',emoji:'📮'},{en:'fire station',es:'estación bomberos',emoji:'🚒'},
+{en:'police station',es:'estación policía',emoji:'🚔'},{en:'park',es:'parque',emoji:'🌳'},
+{en:'supermarket',es:'supermercado',emoji:'🛒'},{en:'pharmacy',es:'farmacia',emoji:'💊'},
+{en:'church',es:'iglesia',emoji:'⛪'},{en:'stadium',es:'estadio',emoji:'🏟️'},
+{en:'theater',es:'teatro',emoji:'🎭'},{en:'gym',es:'gimnasio',emoji:'🏋️'},
+{en:'swimming pool',es:'alberca',emoji:'🏊'},{en:'mall',es:'centro comercial',emoji:'🛍️'},
+{en:'bus station',es:'central camiones',emoji:'🚌'},
+{en:'neighbor',es:'vecino',emoji:'👋'},{en:'community center',es:'centro comunitario',emoji:'🏘️'},
+{en:'city hall',es:'ayuntamiento',emoji:'🏛️'},{en:'courthouse',es:'tribunal',emoji:'⚖️'},
+{en:'gas station',es:'gasolinera',emoji:'⛽'},{en:'car wash',es:'lavado autos',emoji:'🚗'},
+{en:'barbershop',es:'barbería',emoji:'💈'},{en:'laundromat',es:'lavandería',emoji:'🧺'},
+{en:'mayor',es:'alcalde',emoji:'👔'},{en:'citizen',es:'ciudadano',emoji:'🧑‍🤝‍🧑'},
+{en:'volunteer',es:'voluntario',emoji:'🤝'},{en:'donation',es:'donación',emoji:'🎁'},{en:'charity',es:'caridad',emoji:'❤️'},
+{en:'shelter',es:'refugio',emoji:'🏠'},{en:'food bank',es:'banco alimentos',emoji:'🥫'},{en:'community garden',es:'jardín comunitario',emoji:'🌻'},
+{en:'playground',es:'parque infantil',emoji:'🛝'},{en:'sidewalk',es:'banqueta',emoji:'🚶'},{en:'crosswalk',es:'paso peatonal',emoji:'🚶'},
+{en:'traffic light',es:'semáforo',emoji:'🚦'},{en:'street sign',es:'señal calle',emoji:'🪧'},{en:'bench',es:'banca',emoji:'🪑'},
+{en:'fountain',es:'fuente',emoji:'⛲'},{en:'public restroom',es:'baño público',emoji:'🚻'},{en:'bus shelter',es:'parada bus',emoji:'🚏'},
+{en:'billboard',es:'cartelera',emoji:'📺'},{en:'neighborhood watch',es:'vigilancia vecinal',emoji:'👀'},
+],
+};
+
+const SENTENCES = [
+  {es:'El gato es negro.',en:['The','cat','is','black'],emoji:'🐱'},
+  {es:'Yo como una manzana.',en:['I','eat','an','apple'],emoji:'🍎'},
+  {es:'Ella tiene un perro.',en:['She','has','a','dog'],emoji:'🐕'},
+  {es:'El sol es amarillo.',en:['The','sun','is','yellow'],emoji:'☀️'},
+  {es:'Él es mi amigo.',en:['He','is','my','friend'],emoji:'🤝'},
+  {es:'Me gusta la leche.',en:['I','like','milk'],emoji:'🥛'},
+  {es:'El pájaro es azul.',en:['The','bird','is','blue'],emoji:'🐦'},
+  {es:'Ellos juegan en el parque.',en:['They','play','in','the','park'],emoji:'🌳'},
+  {es:'Ella lee un libro.',en:['She','reads','a','book'],emoji:'📖'},
+  {es:'Nosotros vamos a la escuela.',en:['We','go','to','school'],emoji:'🏫'},
+  {es:'Tengo dos manos.',en:['I','have','two','hands'],emoji:'✋'},
+  {es:'El niño bebe agua.',en:['The','boy','drinks','water'],emoji:'💧'},
+  {es:'El perro es grande.',en:['The','dog','is','big'],emoji:'🐕'},
+  {es:'Ella es mi hermana.',en:['She','is','my','sister'],emoji:'👧'},
+  {es:'Él corre en el parque.',en:['He','runs','in','the','park'],emoji:'🏃'},
+  {es:'Nosotros comemos pizza.',en:['We','eat','pizza'],emoji:'🍕'},
+  {es:'Ellos juegan fútbol.',en:['They','play','soccer'],emoji:'⚽'},
+  {es:'El sol está caliente.',en:['The','sun','is','hot'],emoji:'☀️'},
+  {es:'Ella tiene una manzana roja.',en:['She','has','a','red','apple'],emoji:'🍎'},
+  {es:'Él es un doctor.',en:['He','is','a','doctor'],emoji:'👨‍⚕️'},
+  {es:'Me gusta el helado.',en:['I','like','ice','cream'],emoji:'🍦'},
+  {es:'El pájaro canta.',en:['The','bird','sings'],emoji:'🐦'},
+  {es:'Vamos a la playa.',en:['We','go','to','the','beach'],emoji:'🏖️'},
+  {es:'Ella baila muy bien.',en:['She','dances','very','well'],emoji:'💃'},
+  {es:'El coche es rojo.',en:['The','car','is','red'],emoji:'🚗'},
+  {es:'Él bebe agua.',en:['He','drinks','water'],emoji:'💧'},
+  {es:'Tengo dos hermanos.',en:['I','have','two','brothers'],emoji:'👦'},
+  {es:'La flor es bonita.',en:['The','flower','is','pretty'],emoji:'🌸'},
+  {es:'Ellos viven en una casa grande.',en:['They','live','in','a','big','house'],emoji:'🏠'},
+  {es:'El libro está en la mesa.',en:['The','book','is','on','the','table'],emoji:'📖'},
+];
+
+// ========== STATE ==========
+let stars = parseInt(localStorage.getItem('ef_stars')||'0');
+let vocabIdx = 0, vocabCat = 'animals';
+let quizQ = [], quizIdx = 0, quizCorrect = 0, quizMode = 'vocab';
+let memoryCards = [], memoryFlipped = [], memoryLocked = false, memoryMoves = 0, memoryPairs = 0;
+let sentenceWords = [];
+
+// Hangman state
+let hm = {word:null,display:[],guessed:[],wrong:0,maxWrong:6,status:'playing'};
+
+// Scramble state
+let sc = {word:null,scrambled:[],score:0,count:0};
+
+// Typing state
+let ty = {word:null,score:0,count:0,total:15,timeLeft:5,timer:null,status:'idle'};
+
+// True/False state
+let tf = {word:null,score:0,count:0,total:10,correctAnswer:true,status:'idle'};
+
+// ========== STARS ==========
+function addStars(n,elId){
+  stars+=n; localStorage.setItem('ef_stars',stars);
+  updateStars();
+  if(elId) document.getElementById(elId).textContent='⭐ '+stars;
+  let bar=document.getElementById('menu-stars'); bar.innerHTML='';
+  let total=Math.min(stars,20);
+  for(let i=0;i<20;i++){let s=document.createElement('span');s.className='star'+(i<total?' active':'');s.textContent='⭐';bar.appendChild(s)}
+}
+function updateStars(){
+  document.querySelectorAll('.stars').forEach(el=>el.textContent='⭐ '+stars);
+}
+function showFeedback(emoji,text,sub,cb){
+  document.getElementById('fb-emoji').textContent=emoji;
+  document.getElementById('fb-text').textContent=text;
+  document.getElementById('fb-sub').textContent=sub;
+  document.getElementById('feedback').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+  window._fbCb=cb;
+}
+function closeFeedback(){
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+  if(window._fbCb){let c=window._fbCb;window._fbCb=null;c()}
+}
+
+// ========== NAV ==========
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  updateStars();
+  if(id==='vocab') initVocab();
+  if(id==='memory') initMemory();
+  if(id==='sentences') loadSentence();
+  if(id==='hangman') initHangman();
+  if(id==='scramble') initScramble();
+  if(id==='missing') initMissing();
+  if(id==='wordbop') initWordBop();
+  if(id==='sentcard') initSentGame();
+}
+
+// ========== VOCAB ==========
+function initVocab(){
+  let cont=document.getElementById('category-buttons'); cont.innerHTML='';
+  CATS.forEach(c=>{
+    let b=document.createElement('button'); b.className='cat-btn'+(c.id===vocabCat?' selected':'');
+    b.innerHTML='<span class="emoji">'+c.emoji+'</span>'+c.title;
+    b.onclick=()=>{vocabCat=c.id;document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');showVocabWord(0)};
+    cont.appendChild(b);
+  });
+  showVocabWord(0);
+}
+function showVocabWord(idx){
+  let words=VOCAB[vocabCat]; if(!words||!words.length)return;
+  vocabIdx=((idx%words.length)+words.length)%words.length;
+  let w=words[vocabIdx];
+  document.getElementById('v-emoji').textContent=w.emoji;
+  document.getElementById('v-en').textContent=w.en;
+  document.getElementById('v-es').textContent=w.es;
+  document.getElementById('vocab-display').style.display='block';
+}
+function nextWord(){showVocabWord(vocabIdx+1)}
+function prevWord(){showVocabWord(vocabIdx-1)}
+
+// ========== VOCAB QUIZ ==========
+function startVocabQuiz(){
+  let words=VOCAB[vocabCat]; if(!words||words.length<4){showFeedback('😅','Necesitamos más palabras','Elige otra categoría');return}
+  quizMode='vocab';
+  let pool=[];
+  words.forEach(w=>pool.push({en:w.en,es:w.es,emoji:w.emoji}));
+  pool.sort(()=>Math.random()-0.5);
+  quizQ=pool.slice(0,Math.min(8,pool.length));
+  quizIdx=0; quizCorrect=0;
+  document.getElementById('quiz-title').textContent='🏆 '+CATS.find(c=>c.id===vocabCat).title;
+  showScreen('quiz');
+  renderQuizQ();
+}
+function renderQuizQ(){
+  if(quizIdx>=quizQ.length){finishQuiz();return}
+  let q=quizQ[quizIdx];
+  document.getElementById('quiz-progress').textContent=(quizIdx+1)+' / '+quizQ.length;
+  document.getElementById('quiz-score').textContent='✅ '+quizCorrect;
+  let cont=document.getElementById('quiz-content');
+  let all=VOCAB[vocabCat]||[];
+  let wrongs=all.filter(w=>w.en!==q.en);
+  wrongs.sort(()=>Math.random()-0.5);
+  let opts=[{en:q.en,es:q.es,correct:true}];
+  wrongs.slice(0,3).forEach(w=>opts.push({en:w.en,es:w.es,correct:false}));
+  opts.sort(()=>Math.random()-0.5);
+  let html='<div class="quiz-question"><span class="quiz-emoji">'+q.emoji+'</span>¿Cómo se dice <strong>'+q.es+'</strong>?</div><div class="quiz-options">';
+  opts.forEach((o,i)=>{
+    html+='<div class="quiz-opt" data-idx="'+i+'" onclick="answerQuiz(this,'+i+','+o.correct+')">'+o.en+'</div>';
+  });
+  html+='</div>'; cont.innerHTML=html;
+}
+function answerQuiz(el,idx,correct){
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.classList.add('disabled'));
+  if(correct){
+    el.classList.add('correct');
+    quizCorrect++;
+    document.getElementById('quiz-score').textContent='✅ '+quizCorrect;
+    showFeedback('🎉','¡Correcto!','Muy bien, sigue así',()=>{quizIdx++;renderQuizQ()});
+  }else{
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt').forEach(o=>{if(o!==el&&o.dataset&&quizQ[quizIdx]&&quizQ[quizIdx].en===o.textContent.trim())o.classList.add('correct')});
+    showFeedback('😊','Casi...','La respuesta era: '+quizQ[quizIdx].en,()=>{quizIdx++;renderQuizQ()});
+  }
+}
+function finishQuiz(){
+  let pct=Math.round(quizCorrect/quizQ.length*100);
+  let emoji='🏆',msg='¡Excelente!',sub='Dominas el tema';
+  if(pct<40){emoji='💪';msg='Sigue practicando';sub='Puedes mejorar'}
+  else if(pct<70){emoji='👍';msg='¡Buen trabajo!';sub='Casi perfecto'}
+  let earn=Math.max(1,Math.floor(quizCorrect/2));
+  addStars(earn,'quiz-stars');
+  document.getElementById('quiz-content').innerHTML=
+    '<div class="quiz-result"><span class="big">'+emoji+'</span>'+msg+'<br>'+quizCorrect+'/'+quizQ.length+' correctas<br><span style="font-size:0.7em;color:#999">+'+earn+' ⭐</span></div>';
+  document.getElementById('quiz-progress').textContent='';
+  document.getElementById('quiz-score').textContent='';
+}
+function quitQuiz(){showScreen('menu')}
+
+// ========== QUIZ MENU ==========
+function startQuiz(){
+  quizMode='mixed';
+  let all=[];
+  Object.keys(VOCAB).forEach(cat=>{
+    VOCAB[cat].forEach(w=>all.push({...w,cat:cat}));
+  });
+  all.sort(()=>Math.random()-0.5);
+  quizQ=all.slice(0,10);
+  quizIdx=0; quizCorrect=0;
+  document.getElementById('quiz-title').textContent='🏆 Quiz Mixto';
+  showScreen('quiz');
+  renderMixedQuiz();
+}
+function renderMixedQuiz(){
+  if(quizIdx>=quizQ.length){finishMixedQuiz();return}
+  let q=quizQ[quizIdx];
+  document.getElementById('quiz-progress').textContent=(quizIdx+1)+' / '+quizQ.length;
+  document.getElementById('quiz-score').textContent='✅ '+quizCorrect;
+  let cont=document.getElementById('quiz-content');
+  let types=['es','emoji','en'];
+  let t=types[Math.floor(Math.random()*3)];
+  let all=[];
+  Object.keys(VOCAB).forEach(c=>VOCAB[c].forEach(w=>all.push(w)));
+  let wrongs=all.filter(w=>w.en!==q.en);
+  wrongs.sort(()=>Math.random()-0.5);
+  if(t==='es'){
+    let opts=[{text:q.en,correct:true}];
+    wrongs.slice(0,3).forEach(w=>opts.push({text:w.en,correct:false}));
+    opts.sort(()=>Math.random()-0.5);
+    let html='<div class="quiz-question"><span class="quiz-emoji">'+q.emoji+'</span>¿Cómo se dice <strong>'+q.es+'</strong>?</div><div class="quiz-options">';
+    opts.forEach((o,i)=>{html+='<div class="quiz-opt" onclick="answerMixed(this,'+i+','+o.correct+')">'+o.text+'</div>'});
+    html+='</div>'; cont.innerHTML=html;
+  }else if(t==='emoji'){
+    let opts=[{text:q.en,correct:true}];
+    wrongs.slice(0,3).forEach(w=>opts.push({text:w.en,correct:false}));
+    opts.sort(()=>Math.random()-0.5);
+    let html='<div class="quiz-question"><span class="quiz-emoji">'+q.emoji+'</span>¿Qué significa este emoji?</div><div class="quiz-options">';
+    opts.forEach((o,i)=>{html+='<div class="quiz-opt" onclick="answerMixed(this,'+i+','+o.correct+')">'+o.text+'</div>'});
+    html+='</div>'; cont.innerHTML=html;
+  }else{
+    let opts=[{text:q.es,correct:true}];
+    wrongs.slice(0,3).forEach(w=>opts.push({text:w.es,correct:false}));
+    opts.sort(()=>Math.random()-0.5);
+    let html='<div class="quiz-question"><span class="quiz-emoji">'+q.emoji+'</span>¿Qué significa <strong>'+q.en+'</strong>?</div><div class="quiz-options">';
+    opts.forEach((o,i)=>{html+='<div class="quiz-opt" onclick="answerMixed(this,'+i+','+o.correct+')">'+o.text+'</div>'});
+    html+='</div>'; cont.innerHTML=html;
+  }
+}
+function answerMixed(el,idx,correct){
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.classList.add('disabled'));
+  if(correct){
+    el.classList.add('correct'); quizCorrect++;
+    document.getElementById('quiz-score').textContent='✅ '+quizCorrect;
+    showFeedback('🎉','¡Correcto!','Muy bien',()=>{quizIdx++;renderMixedQuiz()});
+  }else{
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt').forEach(o=>{if(o!==el&&o.textContent.trim()===quizQ[quizIdx].en)o.classList.add('correct')});
+    showFeedback('😊','Casi...','Sigue intentando',()=>{quizIdx++;renderMixedQuiz()});
+  }
+}
+function finishMixedQuiz(){
+  let pct=Math.round(quizCorrect/quizQ.length*100);
+  let emoji='🏆',msg='¡Excelente!',sub='Sabes mucho inglés';
+  if(pct<40){emoji='💪';msg='Sigue practicando';sub='Puedes mejorar'}
+  else if(pct<70){emoji='👍';msg='¡Buen trabajo!';sub='Bastante bien'}
+  let earn=Math.max(1,Math.floor(quizCorrect/2));
+  addStars(earn,'quiz-stars');
+  document.getElementById('quiz-content').innerHTML=
+    '<div class="quiz-result"><span class="big">'+emoji+'</span>'+msg+'<br>'+quizCorrect+'/'+quizQ.length+' correctas<br><span style="font-size:0.7em;color:#999">+'+earn+' ⭐</span></div>';
+  document.getElementById('quiz-progress').textContent='';
+  document.getElementById('quiz-score').textContent='';
+}
+
+// ========== MEMORY ==========
+function initMemory(){
+  let cats=Object.keys(VOCAB);
+  let cat=cats[Math.floor(Math.random()*cats.length)];
+  let words=VOCAB[cat].sort(()=>Math.random()-0.5).slice(0,6);
+  let cards=[];
+  words.forEach((w,i)=>{
+    cards.push({id:i*2,type:'en',text:w.en,pairId:i,emoji:''});
+    cards.push({id:i*2+1,type:'emoji',text:'',pairId:i,emoji:w.emoji});
+  });
+  cards.sort(()=>Math.random()-0.5);
+  memoryCards=cards; memoryFlipped=[]; memoryLocked=false; memoryMoves=0; memoryPairs=0;
+  document.getElementById('memory-moves').textContent='Movimientos: 0';
+  document.getElementById('memory-pairs').textContent='Pares: 0/6';
+  renderMemory();
+}
+function renderMemory(){
+  let grid=document.getElementById('memory-grid'); grid.innerHTML='';
+  memoryCards.forEach((c,i)=>{
+    let div=document.createElement('div');
+    div.className='memory-card';
+    if(c.flipped)div.classList.add('flipped');
+    if(c.matched)div.classList.add('matched');
+    if(c.flipped||c.matched){
+      if(c.type==='en')div.innerHTML='<div class="card-text">'+c.text+'</div>';
+      else div.innerHTML='<div class="card-emoji">'+c.emoji+'</div>';
+    }else div.textContent='❓';
+    div.onclick=()=>flipCard(i);
+    grid.appendChild(div);
+  });
+}
+function flipCard(idx){
+  if(memoryLocked)return;
+  let c=memoryCards[idx];
+  if(c.flipped||c.matched)return;
+  if(memoryFlipped.length>=2)return;
+  c.flipped=true; memoryFlipped.push(idx);
+  renderMemory();
+  if(memoryFlipped.length===2)setTimeout(checkPair,600);
+}
+function checkPair(){
+  let a=memoryCards[memoryFlipped[0]], b=memoryCards[memoryFlipped[1]];
+  memoryMoves++; document.getElementById('memory-moves').textContent='Movimientos: '+memoryMoves;
+  if(a.pairId===b.pairId&&a.type!==b.type){
+    a.matched=true; b.matched=true; memoryPairs++;
+    document.getElementById('memory-pairs').textContent='Pares: '+memoryPairs+'/6';
+    memoryFlipped=[]; renderMemory();
+    if(memoryPairs===6){
+      let earn=Math.max(1,Math.floor(10-memoryMoves/2));
+      showFeedback('🎊','¡Ganaste!','Lo hiciste en '+memoryMoves+' movimientos +'+earn+'⭐',null);
+      addStars(earn,'memory-stars');
+    }
+  }else{
+    a.flipped=false; b.flipped=false; memoryFlipped=[]; renderMemory();
+  }
+  memoryLocked=false;
+}
+
+// ========== SENTENCES ==========
+function loadSentence(){
+  let s=SENTENCES[Math.floor(Math.random()*SENTENCES.length)];
+  document.getElementById('sentence-hint').textContent=s.emoji+' '+s.es;
+  sentenceWords=s.en.map(w=>({text:w,used:false}));
+  renderSentence();
+}
+function renderSentence(){
+  let build=document.getElementById('sentence-build'); build.innerHTML='';
+  let pool=document.getElementById('word-pool'); pool.innerHTML='';
+  sentenceWords.forEach((w,i)=>{
+    if(w.used){
+      let chip=document.createElement('span'); chip.className='word-chip';
+      chip.textContent=w.text; chip.onclick=()=>{w.used=false;renderSentence()};
+      build.appendChild(chip);
+    }else{
+      let pill=document.createElement('button'); pill.className='word-pill';
+      pill.textContent=w.text; pill.onclick=()=>{w.used=true;renderSentence()};
+      pool.appendChild(pill);
+    }
+  });
+}
+function checkSentence(){
+  let used=sentenceWords.filter(w=>w.used).map(w=>w.text);
+  let allUsed=sentenceWords.every(w=>w.used);
+  if(!allUsed){showFeedback('🤔','Usa todas las palabras','Arrastra todas al área',null);return}
+  let sentence=sentenceWords.map(w=>w.text).join(' ');
+  let userSentence=used.join(' ');
+  if(userSentence===sentence){
+    showFeedback('🎉','¡Perfecto!','Oración correcta +2⭐',()=>loadSentence());
+    addStars(2,'sentence-stars');
+  }else{
+    showFeedback('😊','Casi...','La oración era: "'+sentence+'"',()=>loadSentence());
+    addStars(1,'sentence-stars');
+  }
+}
+
+// ========== HANGMAN ==========
+function getRandomWord(){
+  let cats=Object.keys(VOCAB);
+  let cat=cats[Math.floor(Math.random()*cats.length)];
+  let words=VOCAB[cat];
+  return words[Math.floor(Math.random()*words.length)];
+}
+
+function initHangman(){
+  let w=getRandomWord();
+  hm.word=w;
+  hm.display=w.en.split('').map(()=>'_');
+  hm.guessed=[];
+  hm.wrong=0;
+  hm.status='playing';
+  document.getElementById('hm-word').textContent=hm.display.join(' ');
+  document.getElementById('hm-hint').innerHTML='🇪🇸 Pista: '+w.es+' ('+w.emoji+') <button class="pista-btn" id="hm-pista" onclick="usePista(\'hangman\')" title="Usar una pista">💡</button>';
+  document.getElementById('hm-wrong').textContent='';
+  document.getElementById('hm-status').textContent='Adivina la palabra';
+  document.getElementById('hm-art').textContent='😊';
+  renderLetters();
+}
+
+function renderLetters(){
+  let cont=document.getElementById('hm-letters'); cont.innerHTML='';
+  let alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(let ch of alphabet){
+    let btn=document.createElement('button');
+    btn.className='letter-btn';
+    btn.textContent=ch;
+    let lower=ch.toLowerCase();
+    if(hm.guessed.includes(lower)){
+      btn.classList.add('used');
+      if(hm.word.en.includes(lower))btn.classList.add('correct');
+      else btn.classList.add('wrong');
+    }
+    btn.onclick=()=>guessLetter(lower);
+    cont.appendChild(btn);
+  }
+}
+
+function guessLetter(letter){
+  if(hm.status!=='playing')return;
+  if(hm.guessed.includes(letter))return;
+  hm.guessed.push(letter);
+  if(hm.word.en.includes(letter)){
+    for(let i=0;i<hm.word.en.length;i++){
+      if(hm.word.en[i]===letter)hm.display[i]=letter;
+    }
+    document.getElementById('hm-word').textContent=hm.display.join(' ');
+    renderLetters();
+    if(!hm.display.includes('_')){
+      hm.status='won';
+      document.getElementById('hm-status').textContent='🎉 ¡Ganaste!';
+      document.getElementById('hm-art').textContent='🎉';
+      let earn=Math.max(1,5-hm.wrong);
+      showFeedback('🎉','¡Ganaste!','La palabra era: '+hm.word.en+' +'+earn+'⭐',null);
+      addStars(earn,'hm-stars');
+    }
+  }else{
+    hm.wrong++;
+    document.getElementById('hm-wrong').textContent='❌ Errores: '+hm.wrong+'/'+hm.maxWrong+' '+hm.guessed.filter(l=>!hm.word.en.includes(l)).join(', ');
+    let arts=['😊','😅','😰','😱','😵','💀','☠️'];
+    document.getElementById('hm-art').textContent=arts[Math.min(hm.wrong,6)];
+    renderLetters();
+    if(hm.wrong>=hm.maxWrong){
+      hm.status='lost';
+      document.getElementById('hm-status').textContent='💀 Perdiste';
+      document.getElementById('hm-word').textContent=hm.word.en;
+      showFeedback('💀','Perdiste','La palabra era: '+hm.word.en,()=>{});
+    }
+  }
+}
+
+// ========== SCRAMBLE ==========
+function shuffleStr(s){
+  let a=s.split('');
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  let res=a.join('');
+  if(res===s)return shuffleStr(s);
+  return res;
+}
+
+function initScramble(){
+  let w=getRandomWord();
+  sc.word=w;
+  sc.scrambled=shuffleStr(w.en);
+  document.getElementById('sc-word').textContent=sc.scrambled.toUpperCase().split('').join(' ');
+  document.getElementById('sc-hint').textContent='🇪🇸 Pista: '+w.es+' ('+w.emoji+')';
+  document.getElementById('sc-input').value='';
+  document.getElementById('sc-input').focus();
+}
+
+function checkScramble(){
+  let input=document.getElementById('sc-input').value.trim().toLowerCase();
+  if(!input){showFeedback('✍️','Escribe algo','Escribe la palabra en inglés',null);return}
+  if(input===sc.word.en){
+    showFeedback('🎉','¡Correcto!',sc.word.en+' = '+sc.word.es+' +1⭐',()=>{sc.score++;document.getElementById('sc-score').textContent='✅ Aciertos: '+sc.score;sc.count++;nextScramble()});
+    addStars(1,'sc-stars');
+  }else{
+    showFeedback('😊','Casi...','La palabra era: '+sc.word.en+' ('+sc.word.es+')',()=>{nextScramble()});
+  }
+}
+
+function nextScramble(){
+  initScramble();
+}
+
+// ========== TYPING ==========
+function startTyping(){
+  ty.score=0; ty.count=0; ty.status='playing';
+  document.getElementById('ty-score').textContent='0 / '+ty.total;
+  showScreen('type');
+  nextTypingWord();
+}
+
+function nextTypingWord(){
+  if(ty.count>=ty.total){finishTyping();return}
+  if(ty.timer){clearInterval(ty.timer);ty.timer=null}
+  let w=getRandomWord();
+  ty.word=w;
+  ty.timeLeft=5;
+  document.getElementById('ty-emoji').textContent=w.emoji;
+  document.getElementById('ty-word').textContent=w.es;
+  document.getElementById('ty-timer').textContent='⏱️ '+ty.timeLeft;
+  document.getElementById('ty-timer').className='ty-timer';
+  document.getElementById('ty-bar-fill').style.width='100%';
+  document.getElementById('ty-bar-fill').className='ty-bar-fill';
+  document.getElementById('ty-input').value='';
+  document.getElementById('ty-input').focus();
+  ty.timer=setInterval(()=>{
+    ty.timeLeft--;
+    document.getElementById('ty-timer').textContent='⏱️ '+ty.timeLeft;
+    let pct=(ty.timeLeft/5)*100;
+    document.getElementById('ty-bar-fill').style.width=Math.max(0,pct)+'%';
+    if(ty.timeLeft<=2){
+      document.getElementById('ty-timer').classList.add('warning');
+      document.getElementById('ty-bar-fill').classList.add('warning');
+    }
+    if(ty.timeLeft<=0){
+      clearInterval(ty.timer);ty.timer=null;
+      showFeedback('⏰','Se acabó el tiempo',ty.word.en+' = '+ty.word.es,()=>{ty.count++;document.getElementById('ty-score').textContent=ty.score+' / '+ty.total;nextTypingWord()});
+    }
+  },1000);
+}
+
+function checkTyping(e){
+  if(e.key!=='Enter')return;
+  if(ty.status!=='playing')return;
+  let input=document.getElementById('ty-input').value.trim().toLowerCase();
+  if(!input)return;
+  if(ty.timer){clearInterval(ty.timer);ty.timer=null}
+  if(input===ty.word.en){
+    ty.score++; showFeedback('🎉','¡Correcto!','+1⭐',()=>{ty.count++;document.getElementById('ty-score').textContent=ty.score+' / '+ty.total;nextTypingWord()});
+    addStars(1,'ty-stars');
+  }else{
+    showFeedback('😊','Casi...',ty.word.en+' = '+ty.word.es,()=>{ty.count++;document.getElementById('ty-score').textContent=ty.score+' / '+ty.total;nextTypingWord()});
+  }
+}
+
+function finishTyping(){
+  ty.status='done';
+  let pct=Math.round(ty.score/ty.total*100);
+  let emoji='🏆',msg='¡Excelente mecanógrafo!';
+  if(pct<40){emoji='💪';msg='Sigue practicando'}
+  else if(pct<70){emoji='👍';msg='Buen ritmo'}
+  let earn=Math.max(1,Math.floor(ty.score/2));
+  addStars(earn,'ty-stars');
+  document.getElementById('ty-emoji').textContent=emoji;
+  document.getElementById('ty-word').textContent=ty.score+'/'+ty.total+' correctas';
+  document.getElementById('ty-timer').textContent='⌨️';
+  document.getElementById('ty-timer').className='ty-timer';
+  document.getElementById('ty-bar-fill').style.width='100%';
+  document.getElementById('ty-bar-fill').className='ty-bar-fill';
+  document.getElementById('ty-input').style.display='none';
+  showFeedback('🏁','¡Juego terminado!',ty.score+'/'+ty.total+' correctas +'+earn+'⭐',()=>{document.getElementById('ty-input').style.display='block';showScreen('menu')});
+}
+
+function quitTyping(){
+  if(ty.timer){clearInterval(ty.timer);ty.timer=null}
+  document.getElementById('ty-input').style.display='block';
+  showScreen('menu');
+}
+
+// ========== TRUE/FALSE ==========
+function startTrueFalse(){
+  tf.score=0; tf.count=0; tf.status='playing';
+  document.getElementById('tf-score').textContent='✅ 0';
+  showScreen('tf');
+  nextTF();
+}
+
+function nextTF(){
+  if(tf.count>=tf.total){finishTF();return}
+  let w=getRandomWord();
+  tf.word=w;
+  let makeTrue=Math.random()>0.5;
+  let statement,correctAnswer;
+  if(makeTrue){
+    statement='"'+w.es+'" significa "'+w.en+'" en inglés';
+    correctAnswer=true;
+  }else{
+    let cats=Object.keys(VOCAB);
+    let otherWords=[];
+    cats.forEach(c=>VOCAB[c].forEach(x=>{if(x.en!==w.en)otherWords.push(x)}));
+    let wrong=otherWords[Math.floor(Math.random()*otherWords.length)];
+    statement='"'+w.es+'" significa "'+wrong.en+'" en inglés';
+    correctAnswer=false;
+  }
+  tf.correctAnswer=correctAnswer;
+  document.getElementById('tf-word').textContent=w.emoji;
+  document.getElementById('tf-statement').textContent=statement;
+  document.getElementById('tf-progress').textContent=(tf.count+1)+' / '+tf.total;
+  document.getElementById('tf-true-btn').disabled=false;
+  document.getElementById('tf-false-btn').disabled=false;
+  document.getElementById('tf-true-btn').style.opacity='1';
+  document.getElementById('tf-false-btn').style.opacity='1';
+}
+
+function answerTF(answer){
+  document.getElementById('tf-true-btn').disabled=true;
+  document.getElementById('tf-false-btn').disabled=true;
+  if(answer===tf.correctAnswer){
+    tf.score++;
+    document.getElementById('tf-score').textContent='✅ '+tf.score;
+    if(answer){
+      document.getElementById('tf-true-btn').style.borderColor='#28a745';
+    }else{
+      document.getElementById('tf-false-btn').style.borderColor='#28a745';
+    }
+    showFeedback('🎉','¡Correcto!','+1⭐',()=>{tf.count++;nextTF()});
+    addStars(1,'tf-stars');
+  }else{
+    if(answer){
+      document.getElementById('tf-true-btn').style.borderColor='#dc3545';
+    }else{
+      document.getElementById('tf-false-btn').style.borderColor='#dc3545';
+    }
+    showFeedback('😊','Incorrecto','La respuesta correcta era: '+(tf.correctAnswer?'Verdadero':'Falso'),()=>{tf.count++;nextTF()});
+  }
+}
+
+function finishTF(){
+  tf.status='done';
+  let pct=Math.round(tf.score/tf.total*100);
+  let emoji='🏆',msg='¡Excelente!';
+  if(pct<40){emoji='💪';msg='Sigue practicando'}
+  else if(pct<70){emoji='👍';msg='Bien hecho'}
+  let earn=Math.max(1,Math.floor(tf.score/2));
+  addStars(earn,'tf-stars');
+  document.getElementById('tf-word').textContent=emoji;
+  document.getElementById('tf-statement').textContent=tf.score+'/'+tf.total+' correctas';
+  document.getElementById('tf-true-btn').disabled=true;
+  document.getElementById('tf-false-btn').disabled=true;
+  showFeedback('🏁','¡Juego terminado!',tf.score+'/'+tf.total+' correctas +'+earn+'⭐',()=>{showScreen('menu')});
+}
+
+function quitTF(){
+  showScreen('menu');
+}
+
+// ========== MISSING LETTER ==========
+let ml = {word:null,score:0,blankIdx:0};
+
+function initMissing(){
+  let w=getRandomWord();
+  ml.word=w;
+  let en=w.en;
+  let idx=Math.floor(Math.random()*en.length);
+  ml.blankIdx=idx;
+  let display=en.split('').map((ch,i)=>i===idx?'_':ch);
+  document.getElementById('ml-emoji').textContent=w.emoji;
+  document.getElementById('ml-hint').innerHTML='🇪🇸 '+w.es+' → '+display.join(' ') + ' <button class="pista-btn" id="ml-pista" onclick="usePista(\'missing\')" title="Usar una pista">💡</button>';
+  document.getElementById('ml-word').innerHTML=en.split('').map((ch,i)=>'<span class="blank">'+(i===idx?'?':ch)+'</span>').join('');
+  // Generate 4 letter options
+  let correct=en[idx].toLowerCase();
+  let opts=[correct];
+  let letters='abcdefghijklmnopqrstuvwxyz';
+  while(opts.length<4){
+    let r=letters[Math.floor(Math.random()*26)];
+    if(!opts.includes(r))opts.push(r);
+  }
+  opts.sort(()=>Math.random()-0.5);
+  let cont=document.getElementById('ml-options'); cont.innerHTML='';
+  opts.forEach((l)=>{
+    let btn=document.createElement('button'); btn.className='ml-opt';
+    btn.textContent=l.toUpperCase();
+    btn.onclick=()=>{
+      document.querySelectorAll('.ml-opt').forEach(b=>b.disabled=true);
+      if(l===correct){
+        btn.classList.add('correct');
+        ml.score++;
+        document.getElementById('ml-score').textContent='✅ '+ml.score;
+        showFeedback('🎉','¡Correcto!','La letra era: '+correct.toUpperCase(),null);
+        addStars(1,'ml-stars');
+      }else{
+        btn.classList.add('wrong');
+        showFeedback('😊','Casi...','La letra era: '+correct.toUpperCase(),null);
+      }
+    };
+    cont.appendChild(btn);
+  });
+}
+
+function nextMissing(){
+  initMissing();
+}
+
+// ========== WORD BOP ==========
+let wb = {word:null,score:0};
+
+function initWordBop(){
+  let w=getRandomWord();
+  wb.word=w;
+  document.getElementById('wb-emoji').textContent=w.emoji;
+  document.getElementById('wb-target').textContent='🇪🇸 '+w.es;
+  // Generate 4 options
+  let cats=Object.keys(VOCAB);
+  let all=[];
+  cats.forEach(c=>VOCAB[c].forEach(x=>all.push(x)));
+  let wrongs=all.filter(x=>x.en!==w.en);
+  wrongs.sort(()=>Math.random()-0.5);
+  let opts=[{en:w.en,correct:true}];
+  wrongs.slice(0,3).forEach(x=>opts.push({en:x.en,correct:false}));
+  opts.sort(()=>Math.random()-0.5);
+  let area=document.getElementById('wb-area'); area.innerHTML='';
+  wb.correctIdx=-1;
+  opts.forEach((o,i)=>{
+    let card=document.createElement('div'); card.className='wb-card';
+    card.textContent=o.en;
+    if(o.correct) wb.correctIdx=i;
+    card.dataset.idx=i;
+    card.onclick=()=>{
+      document.querySelectorAll('.wb-card').forEach(c=>c.style.pointerEvents='none');
+      if(o.correct){
+        card.classList.add('correct');
+        wb.score++;
+        document.getElementById('wb-score').textContent='✅ '+wb.score;
+        showFeedback('🎉','¡Correcto!','+1⭐',null);
+        addStars(1,'wb-stars');
+      }else{
+        card.classList.add('wrong');
+        document.querySelectorAll('.wb-card').forEach(c=>{if(c.textContent.trim()===w.en)c.classList.add('correct')});
+        showFeedback('😊','Casi...',w.en+' = '+w.es,null);
+      }
+    };
+    area.appendChild(card);
+  });
+}
+
+function nextWordBop(){
+  initWordBop();
+}
+
+// ========== LETTER RACE ==========
+let lr = {word:null,score:0,count:0,timeLeft:30,timer:null,status:'idle'};
+
+function startLetterRace(){
+  lr.score=0; lr.count=0; lr.timeLeft=30; lr.status='playing';
+  document.getElementById('lr-score').textContent='✅ 0';
+  document.getElementById('lr-progress').textContent='0 respondidas';
+  document.getElementById('lr-timer').textContent='⏱️ 30';
+  document.getElementById('lr-timer').className='lr-timer';
+  document.getElementById('lr-input').value='';
+  document.getElementById('lr-input').style.display='block';
+  showScreen('letterrace');
+  nextLetterRace();
+  if(lr.timer) clearInterval(lr.timer);
+  lr.timer=setInterval(()=>{
+    lr.timeLeft--;
+    document.getElementById('lr-timer').textContent='⏱️ '+lr.timeLeft;
+    if(lr.timeLeft<=5) document.getElementById('lr-timer').className='lr-timer warning';
+    if(lr.timeLeft<=0){
+      clearInterval(lr.timer); lr.timer=null;
+      finishLetterRace();
+    }
+  },1000);
+  document.getElementById('lr-input').focus();
+}
+
+function nextLetterRace(){
+  let w=getRandomWord();
+  lr.word=w;
+  document.getElementById('lr-emoji').textContent=w.emoji;
+  document.getElementById('lr-word').textContent=w.es;
+  document.getElementById('lr-input').value='';
+  document.getElementById('lr-input').focus();
+}
+
+function checkLetterRace(){
+  if(lr.status!=='playing') return;
+  let input=document.getElementById('lr-input').value.trim().toLowerCase();
+  if(!input) return;
+  let correct=lr.word.en[0].toLowerCase();
+  if(input===correct){
+    lr.score++; lr.count++;
+    lr.timeLeft=Math.min(30,lr.timeLeft+1);
+    document.getElementById('lr-score').textContent='✅ '+lr.score;
+    document.getElementById('lr-progress').textContent=lr.count+' respondidas';
+    document.getElementById('lr-timer').textContent='⏱️ '+lr.timeLeft;
+    addStars(1,'lr-stars');
+    nextLetterRace();
+  }else{
+    lr.count++;
+    document.getElementById('lr-progress').textContent=lr.count+' respondidas';
+    document.getElementById('lr-input').value='';
+    document.getElementById('lr-input').focus();
+  }
+}
+
+function finishLetterRace(){
+  lr.status='done';
+  document.getElementById('lr-input').style.display='none';
+  document.getElementById('lr-timer').textContent='⏰ ¡Tiempo!';
+  let earn=Math.max(1,Math.floor(lr.score/3));
+  addStars(earn,'lr-stars');
+  showFeedback('⏰','¡Tiempo terminado!',lr.score+' aciertos +'+earn+'⭐',()=>{document.getElementById('lr-input').style.display='block';showScreen('menu')});
+}
+
+function quitLetterRace(){
+  if(lr.timer){clearInterval(lr.timer);lr.timer=null}
+  document.getElementById('lr-input').style.display='block';
+  showScreen('menu');
+}
+
+// ========== SENTENCE CARDS ==========
+let scGame = {sentence:null,words:[],currentIdx:0,lives:3,score:0,status:'playing'};
+
+function initSentGame(){
+  let s=SENTENCES[Math.floor(Math.random()*SENTENCES.length)];
+  scGame.sentence=s;
+  scGame.words=s.en.map((w,i)=>({text:w,idx:i,used:false}));
+  scGame.currentIdx=0;
+  scGame.lives=3;
+  scGame.status='playing';
+  // Fisher-Yates shuffle
+  for(let i=scGame.words.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[scGame.words[i],scGame.words[j]]=[scGame.words[j],scGame.words[i]]}
+  document.getElementById('sc-lives').textContent='❤️'.repeat(3);
+  document.getElementById('sc-sentence').textContent=s.emoji+' '+s.es;
+  renderSentGame();
+}
+
+function renderSentGame(){
+  document.getElementById('sc-build').innerHTML='';
+  document.getElementById('sc-area').innerHTML='';
+  // Show already placed words
+  for(let i=0;i<scGame.currentIdx;i++){
+    let chip=document.createElement('span'); chip.className='sc-placed';
+    chip.textContent=scGame.sentence.en[i];
+    document.getElementById('sc-build').appendChild(chip);
+  }
+  // Show remaining words to pick
+  scGame.words.forEach((w,i)=>{
+    if(w.used) return;
+    let card=document.createElement('div'); card.className='sc-card';
+    card.textContent=w.text;
+    card.onclick=()=>pickSentWord(i);
+    document.getElementById('sc-area').appendChild(card);
+  });
+}
+
+function pickSentWord(idx){
+  if(scGame.status!=='playing') return;
+  let w=scGame.words[idx];
+  let expected=scGame.sentence.en[scGame.currentIdx];
+  if(w.text===expected){
+    w.used=true;
+    scGame.currentIdx++;
+    renderSentGame();
+    if(scGame.currentIdx>=scGame.sentence.en.length){
+      scGame.status='done';
+      scGame.score++;
+      document.getElementById('sc-score').textContent='✅ Oraciones: '+scGame.score;
+      showFeedback('🎉','¡Oración completa!','+2⭐',null);
+      addStars(2,'sc-stars');
+    }
+  }else{
+    scGame.lives--;
+    document.getElementById('sc-lives').textContent='❤️'.repeat(Math.max(0,scGame.lives));
+    let cards=document.querySelectorAll('.sc-card');
+    cards.forEach(c=>{if(c.textContent.trim()===w.text)c.classList.add('wrong')});
+    setTimeout(()=>{
+      cards.forEach(c=>c.classList.remove('wrong'));
+    },400);
+    if(scGame.lives<=0){
+      scGame.status='done';
+      showFeedback('💔','Perdiste','La oración era: '+scGame.sentence.en.join(' '),null);
+    }
+  }
+}
+
+function nextSentGame(){
+  if(scGame.status==='playing'&&scGame.currentIdx>0){
+    // allow restart mid-game
+  }
+  initSentGame();
+}
+
+// ========== LISTEN & WRITE ==========
+let lsGame = {word:null,score:0,count:0,total:10,status:'idle'};
+
+function startListenGame(){
+  lsGame.score=0; lsGame.count=0; lsGame.status='playing';
+  document.getElementById('ls-score').textContent='✅ 0';
+  document.getElementById('ls-progress').textContent='0 / '+lsGame.total;
+  showScreen('listen');
+  nextListenWord();
+}
+
+function nextListenWord(){
+  if(lsGame.count>=lsGame.total){finishListenGame();return}
+  let w=getRandomWord();
+  lsGame.word=w;
+  document.getElementById('ls-emoji').textContent=w.emoji;
+  document.getElementById('ls-hint').textContent='🇪🇸 Significa: '+w.es;
+  document.getElementById('ls-input').value='';
+  document.getElementById('ls-input').focus();
+  // Auto-play after short delay
+  setTimeout(()=>playWordAudio(),300);
+}
+
+function playWordAudio(){
+  if(!lsGame.word) return;
+  let u=new SpeechSynthesisUtterance(lsGame.word.en);
+  u.lang='en-US';
+  u.rate=0.8;
+  u.pitch=1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function checkListenWord(){
+  if(lsGame.status!=='playing') return;
+  let input=document.getElementById('ls-input').value.trim().toLowerCase();
+  if(!input){showFeedback('✍️','Escribe algo','Escribe lo que escuchaste',null);return}
+  if(input===lsGame.word.en){
+    lsGame.score++; lsGame.count++;
+    document.getElementById('ls-score').textContent='✅ '+lsGame.score;
+    document.getElementById('ls-progress').textContent=lsGame.count+' / '+lsGame.total;
+    showFeedback('🎉','¡Correcto!','+1⭐',()=>nextListenWord());
+    addStars(1,'ls-stars');
+  }else{
+    showFeedback('😊','Casi...','La palabra era: '+lsGame.word.en,()=>{lsGame.count++;document.getElementById('ls-progress').textContent=lsGame.count+' / '+lsGame.total;nextListenWord()});
+  }
+}
+
+function skipListenWord(){
+  if(lsGame.status!=='playing') return;
+  showFeedback('⏭️','Saltaste','La palabra era: '+lsGame.word.en,()=>{lsGame.count++;document.getElementById('ls-progress').textContent=lsGame.count+' / '+lsGame.total;nextListenWord()});
+}
+
+function finishListenGame(){
+  lsGame.status='done';
+  let pct=Math.round(lsGame.score/lsGame.total*100);
+  let emoji='🏆',msg='¡Excelente oído!';
+  if(pct<40){emoji='💪';msg='Sigue practicando'}
+  else if(pct<70){emoji='👍';msg='Buen oído'}
+  let earn=Math.max(1,Math.floor(lsGame.score/2));
+  addStars(earn,'ls-stars');
+  showFeedback(emoji,'¡Juego terminado!',lsGame.score+'/'+lsGame.total+' correctas +'+earn+'⭐',()=>showScreen('menu'));
+}
+
+function quitListenGame(){
+  speechSynthesis.cancel();
+  showScreen('menu');
+}
+
+// ========== OPPOSITES ==========
+const OPPOSITES = [
+  {a:'big',b:'small'},{a:'tall',b:'short'},{a:'fast',b:'slow'},{a:'hot',b:'cold'},
+  {a:'happy',b:'sad'},{a:'pretty',b:'ugly'},{a:'rich',b:'poor'},{a:'young',b:'old'},
+  {a:'strong',b:'weak'},{a:'clean',b:'dirty'},{a:'day',b:'night'},{a:'morning',b:'evening'},
+  {a:'sunny',b:'rainy'},{a:'give',b:'take'},{a:'sit',b:'stand'},{a:'hot',b:'cold'},
+  {a:'start',b:'finish'},{a:'open',b:'close'},{a:'full',b:'empty'},{a:'heavy',b:'light'},
+  {a:'hard',b:'soft'},{a:'dry',b:'wet'},{a:'loud',b:'quiet'},{a:'easy',b:'hard'},
+  {a:'new',b:'old'},{a:'high',b:'low'},{a:'long',b:'short'},{a:'wide',b:'narrow'},
+];
+let opGame = {pairs:[],current:null,score:0,count:0,total:10,status:'idle'};
+
+function startOpposites(){
+  opGame.score=0; opGame.count=0; opGame.status='playing';
+  let pool=[...OPPOSITES];
+  pool.sort(()=>Math.random()-0.5);
+  opGame.pairs=pool.slice(0,opGame.total);
+  document.getElementById('op-score').textContent='✅ 0';
+  showScreen('opposites');
+  nextOpposite();
+}
+
+function nextOpposite(){
+  if(opGame.count>=opGame.total){finishOpposites();return}
+  let pair=opGame.pairs[opGame.count];
+  let showA=Math.random()>0.5;
+  opGame.current={word:showA?pair.a:pair.b,correct:showA?pair.b:pair.a};
+  document.getElementById('op-emoji').textContent=getEmojiForWord(opGame.current.word);
+  document.getElementById('op-word').textContent=opGame.current.word;
+  document.getElementById('op-progress').textContent=(opGame.count+1)+' / '+opGame.total;
+  // Generate 4 options
+  let opts=[opGame.current.correct];
+  let allWords=OPPOSITES.flatMap(p=>[p.a,p.b]);
+  let wrongs=allWords.filter(w=>w!==opGame.current.correct&&w!==opGame.current.word);
+  wrongs=[...new Set(wrongs)];
+  wrongs.sort(()=>Math.random()-0.5);
+  while(opts.length<4&&wrongs.length){let w=wrongs.pop();if(!opts.includes(w))opts.push(w)}
+  opts.sort(()=>Math.random()-0.5);
+  let cont=document.getElementById('op-options'); cont.innerHTML='';
+  opts.forEach(o=>{
+    let btn=document.createElement('div'); btn.className='op-opt';
+    btn.textContent=o;
+    btn.onclick=()=>{
+      document.querySelectorAll('.op-opt').forEach(b=>b.style.pointerEvents='none');
+      if(o===opGame.current.correct){
+        btn.classList.add('correct');
+        opGame.score++;
+        document.getElementById('op-score').textContent='✅ '+opGame.score;
+        showFeedback('🎉','¡Correcto!','+1⭐',()=>{opGame.count++;nextOpposite()});
+        addStars(1,'op-stars');
+      }else{
+        btn.classList.add('wrong');
+        document.querySelectorAll('.op-opt').forEach(b=>{if(b.textContent.trim()===opGame.current.correct)b.classList.add('correct')});
+        showFeedback('😊','Casi...',opGame.current.word+' ↔ '+opGame.current.correct,()=>{opGame.count++;nextOpposite()});
+      }
+    };
+    cont.appendChild(btn);
+  });
+}
+
+function getEmojiForWord(w){
+  let map={'big':'🐘','small':'🐭','tall':'📏','short':'📐','fast':'🐆','slow':'🐢','hot':'🌡️','cold':'❄️',
+    'happy':'😊','sad':'😢','pretty':'🌸','ugly':'👹','rich':'💰','poor':'😞','young':'👶','old':'👴',
+    'strong':'💪','weak':'😩','clean':'🧹','dirty':'💩','day':'☀️','night':'🌙','morning':'🌅',
+    'evening':'🌆','sunny':'☀️','rainy':'🌧️','give':'🎁','take':'✋','sit':'🪑','stand':'🧍',
+    'start':'🏁','finish':'🏁','open':'🚪','close':'🚪','full':'📦','empty':'📭','heavy':'🏋️',
+    'light':'🪶','hard':'🪨','soft':'🧸','dry':'🏜️','wet':'💧','loud':'📢','quiet':'🤫',
+    'easy':'😎','new':'🆕','high':'⛰️','low':'⬇️','long':'📏','wide':'🌊','narrow':'↔️'};
+  return map[w]||'❓';
+}
+
+function finishOpposites(){
+  opGame.status='done';
+  let pct=Math.round(opGame.score/opGame.total*100);
+  let emoji='🏆',msg='¡Dominas los opuestos!';
+  if(pct<40){emoji='💪';msg='Sigue practicando'}
+  else if(pct<70){emoji='👍';msg='Bien hecho'}
+  let earn=Math.max(1,Math.floor(opGame.score/2));
+  addStars(earn,'op-stars');
+  showFeedback(emoji,'¡Juego terminado!',opGame.score+'/'+opGame.total+' correctas +'+earn+'⭐',()=>showScreen('menu'));
+}
+
+function quitOpposites(){
+  showScreen('menu');
+}
+
+// ========== WORD CHAIN ==========
+let wcGame = {chain:[],used:new Set(),score:0,lastLetter:'',status:'idle'};
+
+function startWordChain(){
+  wcGame.chain=[]; wcGame.used=new Set(); wcGame.score=0; wcGame.status='playing';
+  let w=getRandomWord();
+  wcGame.chain.push(w.en);
+  wcGame.used.add(w.en);
+  wcGame.lastLetter=w.en[w.en.length-1];
+  document.getElementById('wc-score').textContent='🔗 1 palabra';
+  showScreen('wordchain');
+  renderWordChain();
+  document.getElementById('wc-input').value='';
+  document.getElementById('wc-input').focus();
+}
+
+function renderWordChain(){
+  let cont=document.getElementById('wc-chain'); cont.innerHTML='';
+  wcGame.chain.forEach(w=>{
+    let link=document.createElement('span'); link.className='wc-link';
+    link.textContent=w; cont.appendChild(link);
+  });
+  document.getElementById('wc-target').textContent=wcGame.lastLetter.toUpperCase();
+  document.getElementById('wc-hint').textContent='Escribe una palabra que empiece con:';
+}
+
+function checkWordChain(){
+  if(wcGame.status!=='playing') return;
+  let input=document.getElementById('wc-input').value.trim().toLowerCase();
+  if(!input){showFeedback('✍️','Escribe algo','Escribe una palabra en inglés',null);return}
+  // Check if starts with correct letter
+  if(input[0]!==wcGame.lastLetter){
+    showFeedback('😅','¡Esa no empieza con '+wcGame.lastLetter.toUpperCase()+'!','Tiene que empezar con la letra '+wcGame.lastLetter.toUpperCase(),null);
+    document.getElementById('wc-input').value='';document.getElementById('wc-input').focus();
+    return;
+  }
+  // Check if already used
+  if(wcGame.used.has(input)){
+    showFeedback('😅','Ya usaste esa palabra','Piensa en otra diferente',null);
+    document.getElementById('wc-input').value='';document.getElementById('wc-input').focus();
+    return;
+  }
+  // Check if exists in vocab
+  let exists=false;
+  Object.keys(VOCAB).forEach(c=>{VOCAB[c].forEach(x=>{if(x.en===input)exists=true})});
+  if(!exists){
+    showFeedback('😅','Esa palabra no está','Usa una palabra del vocabulario',null);
+    document.getElementById('wc-input').value='';document.getElementById('wc-input').focus();
+    return;
+  }
+  // Valid!
+  wcGame.chain.push(input);
+  wcGame.used.add(input);
+  wcGame.score=wcGame.chain.length;
+  wcGame.lastLetter=input[input.length-1];
+  document.getElementById('wc-score').textContent='🔗 '+wcGame.score+' palabras';
+  document.getElementById('wc-input').value='';
+  renderWordChain();
+  addStars(1,'wc-stars');
+  document.getElementById('wc-input').focus();
+  if(wcGame.score>=20){
+    wcGame.status='done';
+    showFeedback('🏆','¡Cadena de 20!','Increíble +10⭐',()=>showScreen('menu'));
+    addStars(10,'wc-stars');
+  }
+}
+
+function resetWordChain(){
+  wcGame.chain=[]; wcGame.used=new Set(); wcGame.score=0; wcGame.status='playing';
+  startWordChain();
+}
+
+function quitWordChain(){
+  showScreen('menu');
+}
+
+// ========== PISTA SYSTEM ==========
+const PISTA_TYPES = [
+  {id:'letter',icon:'🅰️',name:'Revelar letra',desc:'Muestra una letra en Ahorcado'},
+  {id:'eliminate',icon:'✂️',name:'Eliminar 2',desc:'Elimina 2 opciones incorrectas'},
+  {id:'time',icon:'⏱️',name:'+3 segundos',desc:'Da 3 segundos extra en Carrera'},
+];
+
+function getPistas(){return JSON.parse(localStorage.getItem('ef_pistas')||'[]')}
+function savePistas(p){localStorage.setItem('ef_pistas',JSON.stringify(p));updatePistaUI()}
+
+function updatePistaUI(){
+  let p=getPistas();
+  document.getElementById('pista-count').textContent=p.length;
+  let inv=document.getElementById('machine-inv');
+  if(inv){
+    if(!p.length){inv.innerHTML='<span style="color:#c8a8e0;font-size:0.8em">No tienes pistas. ¡Compra algunas!</span>';return}
+    inv.innerHTML=p.map(t=>{
+      let info=PISTA_TYPES.find(x=>x.id===t);
+      return '<span class="inv-pista">'+(info?info.icon:'💡')+' '+(info?info.name:t)+'</span>';
+    }).join('');
+  }
+}
+
+function pullMachine(){
+  if(stars<5){showFeedback('😅','No tienes suficientes ⭐','Necesitas 5 ⭐ para tirar',null);return}
+  let btn=document.getElementById('machine-btn');
+  if(btn.disabled)return;
+  btn.disabled=true;
+  document.getElementById('machine-result').textContent='🎰 ¡Girando!';
+  let slots=['ms-1','ms-2','ms-3'];
+  let icons=PISTA_TYPES.map(x=>x.icon);
+  // Spinning animation
+  let spinInt=setInterval(()=>{
+    slots.forEach(id=>{
+      document.getElementById(id).textContent=icons[Math.floor(Math.random()*icons.length)];
+      document.getElementById(id).classList.add('spinning');
+    });
+  },100);
+  setTimeout(()=>{
+    clearInterval(spinInt);
+    // Pick random pista
+    let pista=PISTA_TYPES[Math.floor(Math.random()*PISTA_TYPES.length)];
+    slots.forEach((id,i)=>{
+      document.getElementById(id).textContent=i===1?pista.icon:'💎';
+      document.getElementById(id).classList.remove('spinning');
+      document.getElementById(id).classList.add('land');
+      setTimeout(()=>document.getElementById(id).classList.remove('land'),300);
+    });
+    // Deduct stars and give pista
+    addStars(-5,'machine-stars');
+    let p=getPistas();
+    if(p.length>=5){
+      document.getElementById('machine-result').textContent='📦 ¡Inventario lleno! Usa una pista primero.';
+      btn.disabled=false;
+      return;
+    }
+    p.push(pista.id);
+    savePistas(p);
+    document.getElementById('machine-result').innerHTML='🎉 ¡Ganaste: <strong>'+pista.icon+' '+pista.name+'</strong>!';
+    updatePistaUI();
+    btn.disabled=false;
+  },1500);
+}
+
+function usePista(game){
+  let p=getPistas();
+  if(!p.length){showFeedback('😅','Sin pistas','Ve a la Máquina de Pistas',null);return}
+  let pista=p.pop();
+  savePistas(p);
+  // Apply based on game
+  if(game==='hangman'){
+    if(hm.status!=='playing'){p.push(pista);savePistas(p);showFeedback('😅','No ahora','Termina la partida actual',null);return}
+    let hidden=[];
+    hm.display.forEach((ch,i)=>{if(ch==='_')hidden.push(i)});
+    if(!hidden.length){p.push(pista);savePistas(p);showFeedback('😅','No hay letras ocultas','Ya casi adivinas todo',null);return}
+    let idx=hidden[Math.floor(Math.random()*hidden.length)];
+    hm.display[idx]=hm.word.en[idx];
+    hm.guessed.push(hm.word.en[idx]);
+    document.getElementById('hm-word').textContent=hm.display.join(' ');
+    renderLetters();
+    showFeedback('🅰️','Letra revelada: '+hm.word.en[idx].toUpperCase(),'',null);
+  }else if(game==='missing'){
+    if(document.querySelectorAll('.ml-opt:not(:disabled)').length<=1){showFeedback('😅','Solo queda 1 opción','No se puede eliminar más',null);p.push(pista);savePistas(p);return}
+    let correct=ml.word.en[ml.blankIdx].toLowerCase();
+    let buttons=[...document.querySelectorAll('.ml-opt:not(:disabled)')];
+    let wrongs=buttons.filter(b=>b.textContent.trim().toLowerCase()!==correct);
+    if(!wrongs.length){p.push(pista);savePistas(p);showFeedback('😅','Solo queda la correcta','No hay opciones que eliminar',null);return}
+    let toRemove=wrongs.sort(()=>Math.random()-0.5).slice(0,2);
+    toRemove.forEach(b=>{b.style.visibility='hidden';b.disabled=true});
+    showFeedback('✂️','¡2 opciones eliminadas!','','',null);
+  }else if(game==='wordbop'){
+    let cards=[...document.querySelectorAll('.wb-card:not(.correct):not(.wrong)')];
+    if(cards.length<=1){p.push(pista);savePistas(p);showFeedback('😅','Ya casi resuelto','No se puede eliminar más',null);return}
+    let correct=wb.word.en;
+    let wrongs=cards.filter(c=>c.textContent.trim()!==correct);
+    if(!wrongs.length){p.push(pista);savePistas(p);showFeedback('😅','Solo queda la correcta','No hay opciones que eliminar',null);return}
+    let toRemove=wrongs.sort(()=>Math.random()-0.5).slice(0,2);
+    toRemove.forEach(c=>{c.classList.add('fade');c.style.pointerEvents='none'});
+    showFeedback('✂️','¡2 opciones eliminadas!','','',null);
+  }else if(game==='letterrace'){
+    lr.timeLeft=Math.min(30,lr.timeLeft+3);
+    document.getElementById('lr-timer').textContent='⏱️ '+lr.timeLeft;
+    showFeedback('⏱️','+3 segundos extra','','',null);
+  }
+}
+
+// ========== INIT ==========
+updateStars();
+let bar=document.getElementById('menu-stars');
+let total=Math.min(stars,20);
+for(let i=0;i<20;i++){let s=document.createElement('span');s.className='star'+(i<total?' active':'');s.textContent='⭐';bar.appendChild(s)}
+
+// Typing enter listener
+document.getElementById('ty-input').addEventListener('keydown',checkTyping);
+
+// Letter race input listener
+document.getElementById('lr-input').addEventListener('input',checkLetterRace);
+
+// Word chain enter listener
+document.getElementById('wc-input').addEventListener('keydown',function(e){if(e.key==='Enter')checkWordChain()});
+
+// Init pista UI
+updatePistaUI();
+
+</script>
+</body>
+</html>
