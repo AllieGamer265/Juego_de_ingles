@@ -299,6 +299,39 @@ h1 span{display:inline-block;animation:bounce 2s infinite}
   .menu-card:hover{transform:translateY(-3px);border-color:#764ba2;box-shadow:0 6px 20px rgba(118,75,162,0.15)}
   .letter-btn:hover{background:#f0e6ff;border-color:#764ba2}
 }
+/* === Instructions === */
+.help-btn{background:#e0d0f5;border:none;width:32px;height:32px;border-radius:50%;font-size:0.85em;cursor:pointer;color:#5a2d82;font-weight:700;transition:all 0.2s;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;margin-left:6px}
+.help-btn:active{transform:scale(0.9);background:#d0b8e8}
+.help-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);z-index:200;display:none;justify-content:center;align-items:center;padding:20px}
+.help-overlay.show{display:flex;animation:fadeIn 0.2s}
+.help-box{background:#fff;border-radius:22px;padding:28px 24px;max-width:380px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative}
+.help-box h3{color:#5a2d82;font-size:1.2em;margin-bottom:6px;text-align:center}
+.help-box .help-icon{font-size:48px;display:block;text-align:center;margin-bottom:6px}
+.help-box .help-desc{color:#666;font-size:0.9em;margin-bottom:12px;line-height:1.5;text-align:center}
+.help-box .help-steps{background:#faf5ff;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.help-box .help-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;font-size:0.88em;color:#555;line-height:1.4}
+.help-box .help-step:last-child{margin-bottom:0}
+.help-box .help-num{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75em;font-weight:700;flex-shrink:0;margin-top:2px}
+.help-box .help-tip{background:#fff8e1;border-radius:10px;padding:10px 12px;font-size:0.82em;color:#856404;border:1px solid #ffd700;margin-bottom:12px}
+.help-box .help-close{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;padding:12px 0;border-radius:50px;font-size:1em;font-weight:600;cursor:pointer;width:100%;touch-action:manipulation}
+.help-box .help-close:active{transform:scale(0.97)}
+
+/* === Confetti === */
+.confetti-container{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:300;overflow:hidden}
+.confetti-piece{position:absolute;top:-10px;width:10px;height:10px;opacity:0.9;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* === Combo === */
+.combo-display{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:150;pointer-events:none;font-size:3em;font-weight:900;color:#ffd700;text-shadow:0 0 20px rgba(255,215,0,0.5),0 4px 10px rgba(0,0,0,0.2);animation:comboPop 0.8s forwards;text-align:center}
+.combo-display .combo-sub{font-size:0.4em;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3);display:block}
+@keyframes comboPop{0%{transform:translate(-50%,-50%) scale(0.5);opacity:0}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}60%{transform:translate(-50%,-50%) scale(0.95)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+/* === Snake === */
+.snake-cell{aspect-ratio:1;background:#faf5ff;border-radius:4px;transition:background 0.1s}
+.snake-cell.head{background:#5a2d82;border-radius:4px}
+.snake-cell.body{background:#764ba2;border-radius:3px}
+.snake-cell.food{background:#ff6b6b;border-radius:50%}
+
 </style>
 </head>
 <body>
@@ -392,10 +425,17 @@ h1 span{display:inline-block;animation:bounce 2s infinite}
         <span class="desc">Sigue la cadena</span>
       </div>
     </div>
+    <div id="bonus-area" style="display:none;text-align:center;margin:8px 0">
+      <div class="menu-card" onclick="startBonusGame()" style="border-color:#ffd700;background:linear-gradient(145deg,#fff8e1,#fff);animation:pulse 1s infinite">
+        <span class="icon">🐍</span>
+        <span class="name" style="color:#e65100">🎮 ¡BONUS!</span>
+        <span class="desc">¡Gasta 20⭐ y juega Snake!</span>
+      </div>
+    </div>
     <div class="pista-bar">
       <div class="pista-badge" onclick="showScreen('machine')">💡 Pistas <span class="count" id="pista-count">0</span></div>
     </div>
-    <p style="text-align:center;margin-top:8px;color:#aaa;font-size:0.8em">⭐ Gana estrellas jugando ⭐</p>
+    <p style="text-align:center;margin-top:6px;color:#aaa;font-size:0.8em">⭐ Gana estrellas jugando ⭐</p>
   </div>
 
   <!-- VOCAB -->
@@ -643,12 +683,12 @@ h1 span{display:inline-block;animation:bounce 2s infinite}
   <div id="screen-sentcard" class="screen">
     <div class="top-bar">
       <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
-      <span class="stars" id="sc-stars">⭐ 0</span>
+      <span class="stars" id="sentcard-stars">⭐ 0</span>
     </div>
     <h2 style="text-align:center;color:#5a2d82">🃏 Memorama de Oraciones</h2>
     <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
       <div class="sc-lives" id="sc-lives">❤️❤️❤️</div>
-      <div class="sc-score" id="sc-score">✅ Oraciones: 0</div>
+      <div class="sc-score" id="sentcard-score">✅ Oraciones: 0</div>
       <div class="sc-sentence" id="sc-sentence"></div>
       <div class="sc-build" id="sc-build"></div>
       <div class="sc-area" id="sc-area"></div>
@@ -716,6 +756,23 @@ h1 span{display:inline-block;animation:bounce 2s infinite}
     </div>
   </div>
 
+  <!-- BONUS SNAKE -->
+  <div id="screen-bonus" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitBonusGame()">← Salir</button>
+      <span id="bonus-stars">🐍 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🐍 Snake Bonus</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div id="snake-score" style="font-size:1.3em;font-weight:700;color:#5a2d82;margin:8px 0">Puntos: 0</div>
+      <div id="snake-container" style="display:flex;justify-content:center;width:100%">
+        <div id="snake-grid" style="display:grid;gap:1px;background:#e0d0f5;border-radius:8px;padding:3px;max-width:320px;width:100%"></div>
+      </div>
+      <p style="color:#999;font-size:0.8em;margin-top:8px">🔄 Desliza o usa las flechas del teclado</p>
+      <button class="btn-play" onclick="startBonusGame()" style="margin-top:10px" id="snake-restart">🔄 Jugar de nuevo</button>
+    </div>
+  </div>
+
 </div>
 
 <!-- Feedback Modal -->
@@ -726,6 +783,21 @@ h1 span{display:inline-block;animation:bounce 2s infinite}
   <div class="fb-sub" id="fb-sub">Sigue así</div>
   <button onclick="closeFeedback()">¡Bien!</button>
 </div>
+
+<!-- Help Overlay -->
+<div class="help-overlay" id="help-overlay">
+  <div class="help-box">
+    <span class="help-icon" id="help-icon">❓</span>
+    <h3 id="help-title">¿Cómo jugar?</h3>
+    <div class="help-desc" id="help-desc">Instrucciones del juego</div>
+    <div class="help-steps" id="help-steps"></div>
+    <div class="help-tip" id="help-tip">💡 Tip: Usa pistas si te atoras!</div>
+    <button class="help-close" onclick="closeHelp()">✓ Entendido</button>
+  </div>
+</div>
+
+<!-- Combo Display -->
+<div class="combo-display" id="combo-display" style="display:none"></div>
 
 <script>
 
@@ -1660,6 +1732,8 @@ function addStars(n,elId){
   let bar=document.getElementById('menu-stars'); bar.innerHTML='';
   let total=Math.min(stars,20);
   for(let i=0;i<20;i++){let s=document.createElement('span');s.className='star'+(i<total?' active':'');s.textContent='⭐';bar.appendChild(s)}
+  let ba=document.getElementById('bonus-area');
+  if(ba) ba.style.display=stars>=20?'block':'none';
 }
 function updateStars(){
   document.querySelectorAll('.stars').forEach(el=>el.textContent='⭐ '+stars);
@@ -1801,6 +1875,7 @@ function renderMixedQuiz(){
   let wrongs=all.filter(w=>w.en!==q.en);
   wrongs.sort(()=>Math.random()-0.5);
   if(t==='es'){
+    quizQ[quizIdx].qType=t;
     let opts=[{text:q.en,correct:true}];
     wrongs.slice(0,3).forEach(w=>opts.push({text:w.en,correct:false}));
     opts.sort(()=>Math.random()-0.5);
@@ -1808,6 +1883,7 @@ function renderMixedQuiz(){
     opts.forEach((o,i)=>{html+='<div class="quiz-opt" onclick="answerMixed(this,'+i+','+o.correct+')">'+o.text+'</div>'});
     html+='</div>'; cont.innerHTML=html;
   }else if(t==='emoji'){
+    quizQ[quizIdx].qType=t;
     let opts=[{text:q.en,correct:true}];
     wrongs.slice(0,3).forEach(w=>opts.push({text:w.en,correct:false}));
     opts.sort(()=>Math.random()-0.5);
@@ -1815,6 +1891,7 @@ function renderMixedQuiz(){
     opts.forEach((o,i)=>{html+='<div class="quiz-opt" onclick="answerMixed(this,'+i+','+o.correct+')">'+o.text+'</div>'});
     html+='</div>'; cont.innerHTML=html;
   }else{
+    quizQ[quizIdx].qType=t;
     let opts=[{text:q.es,correct:true}];
     wrongs.slice(0,3).forEach(w=>opts.push({text:w.es,correct:false}));
     opts.sort(()=>Math.random()-0.5);
@@ -1831,7 +1908,8 @@ function answerMixed(el,idx,correct){
     showFeedback('🎉','¡Correcto!','Muy bien',()=>{quizIdx++;renderMixedQuiz()});
   }else{
     el.classList.add('wrong');
-    document.querySelectorAll('.quiz-opt').forEach(o=>{if(o!==el&&o.textContent.trim()===quizQ[quizIdx].en)o.classList.add('correct')});
+    let correctText=quizQ[quizIdx].qType==='en'?quizQ[quizIdx].es:quizQ[quizIdx].en;
+    document.querySelectorAll('.quiz-opt').forEach(o=>{if(o!==el&&o.textContent.trim()===correctText)o.classList.add('correct')});
     showFeedback('😊','Casi...','Sigue intentando',()=>{quizIdx++;renderMixedQuiz()});
   }
 }
@@ -2418,9 +2496,9 @@ function pickSentWord(idx){
     if(scGame.currentIdx>=scGame.sentence.en.length){
       scGame.status='done';
       scGame.score++;
-      document.getElementById('sc-score').textContent='✅ Oraciones: '+scGame.score;
+      document.getElementById('sentcard-score').textContent='✅ Oraciones: '+scGame.score;
       showFeedback('🎉','¡Oración completa!','+2⭐',null);
-      addStars(2,'sc-stars');
+      addStars(2,'sentcard-stars');
     }
   }else{
     scGame.lives--;
@@ -2764,7 +2842,7 @@ function usePista(game){
     if(!wrongs.length){p.push(pista);savePistas(p);showFeedback('😅','Solo queda la correcta','No hay opciones que eliminar',null);return}
     let toRemove=wrongs.sort(()=>Math.random()-0.5).slice(0,2);
     toRemove.forEach(b=>{b.style.visibility='hidden';b.disabled=true});
-    showFeedback('✂️','¡2 opciones eliminadas!','','',null);
+    showFeedback('✂️','¡2 opciones eliminadas!','',null);
   }else if(game==='wordbop'){
     let cards=[...document.querySelectorAll('.wb-card:not(.correct):not(.wrong)')];
     if(cards.length<=1){p.push(pista);savePistas(p);showFeedback('😅','Ya casi resuelto','No se puede eliminar más',null);return}
@@ -2773,11 +2851,11 @@ function usePista(game){
     if(!wrongs.length){p.push(pista);savePistas(p);showFeedback('😅','Solo queda la correcta','No hay opciones que eliminar',null);return}
     let toRemove=wrongs.sort(()=>Math.random()-0.5).slice(0,2);
     toRemove.forEach(c=>{c.classList.add('fade');c.style.pointerEvents='none'});
-    showFeedback('✂️','¡2 opciones eliminadas!','','',null);
+    showFeedback('✂️','¡2 opciones eliminadas!','',null);
   }else if(game==='letterrace'){
     lr.timeLeft=Math.min(30,lr.timeLeft+3);
     document.getElementById('lr-timer').textContent='⏱️ '+lr.timeLeft;
-    showFeedback('⏱️','+3 segundos extra','','',null);
+    showFeedback('⏱️','+3 segundos extra','',null);
   }
 }
 
@@ -2798,6 +2876,104 @@ document.getElementById('wc-input').addEventListener('keydown',function(e){if(e.
 
 // Init pista UI
 updatePistaUI();
+
+// ========== BONUS SNAKE ==========
+const SNAKE_GRID=15;
+let snake={body:null,dir:null,nextDir:null,food:null,score:0,timer:null,status:'idle'};
+
+function startBonusGame(){
+  if(stars<20){showFeedback('😅','Necesitas 20⭐','Sigue jugando para ganar estrellas',null);return}
+  addStars(-20,'bonus-stars');
+  snake.body=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];
+  snake.dir={x:1,y:0}; snake.nextDir={x:1,y:0};
+  snake.score=0; snake.status='playing';
+  spawnFood();
+  showScreen('bonus');
+  document.getElementById('snake-score').textContent='Puntos: 0';
+  renderSnake();
+  if(snake.timer) clearInterval(snake.timer);
+  snake.timer=setInterval(updateSnake,200);
+}
+
+function quitBonusGame(){
+  if(snake.timer){clearInterval(snake.timer);snake.timer=null}
+  snake.status='idle';
+  showScreen('menu');
+}
+
+function spawnFood(){
+  let free=[];
+  for(let x=0;x<SNAKE_GRID;x++) for(let y=0;y<SNAKE_GRID;y++)
+    if(!snake.body.some(s=>s.x===x&&s.y===y)) free.push({x,y});
+  snake.food=free[Math.floor(Math.random()*free.length)];
+}
+
+function renderSnake(){
+  let grid=document.getElementById('snake-grid');
+  grid.style.gridTemplateColumns='repeat('+SNAKE_GRID+',1fr)';
+  grid.innerHTML='';
+  for(let y=0;y<SNAKE_GRID;y++) for(let x=0;x<SNAKE_GRID;x++){
+    let cell=document.createElement('div'); cell.className='snake-cell';
+    if(snake.food&&snake.food.x===x&&snake.food.y===y) cell.classList.add('food');
+    else{
+      let idx=snake.body.findIndex(s=>s.x===x&&s.y===y);
+      if(idx===0) cell.classList.add('head');
+      else if(idx>0) cell.classList.add('body');
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function updateSnake(){
+  if(snake.status!=='playing') return;
+  snake.dir={...snake.nextDir};
+  let head={x:snake.body[0].x+snake.dir.x,y:snake.body[0].y+snake.dir.y};
+  if(head.x<0||head.x>=SNAKE_GRID||head.y<0||head.y>=SNAKE_GRID){endSnake();return}
+  if(snake.body.some(s=>s.x===head.x&&s.y===head.y)){endSnake();return}
+  snake.body.unshift(head);
+  if(head.x===snake.food.x&&head.y===snake.food.y){
+    snake.score++;
+    document.getElementById('snake-score').textContent='Puntos: '+snake.score;
+    spawnFood();
+  }else snake.body.pop();
+  renderSnake();
+}
+
+function endSnake(){
+  snake.status='done';
+  if(snake.timer){clearInterval(snake.timer);snake.timer=null}
+  showFeedback('🐍','¡Juego terminado!','Puntuación: '+snake.score,()=>{});
+}
+
+// Snake keyboard controls
+document.addEventListener('keydown',function(e){
+  if(snake.status!=='playing') return;
+  let k=e.key;
+  if((k==='ArrowUp'||k==='w')&&snake.dir.y!==1) snake.nextDir={x:0,y:-1}
+  else if((k==='ArrowDown'||k==='s')&&snake.dir.y!==-1) snake.nextDir={x:0,y:1}
+  else if((k==='ArrowLeft'||k==='a')&&snake.dir.x!==1) snake.nextDir={x:-1,y:0}
+  else if((k==='ArrowRight'||k==='d')&&snake.dir.x!==-1) snake.nextDir={x:1,y:0}
+});
+
+// Snake touch/swipe controls
+let snakeTouch={x:0,y:0};
+document.addEventListener('touchstart',function(e){
+  if(snake.status!=='playing') return;
+  let t=e.touches[0]; snakeTouch.x=t.clientX; snakeTouch.y=t.clientY;
+},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(snake.status!=='playing') return;
+  let t=e.changedTouches[0];
+  let dx=t.clientX-snakeTouch.x, dy=t.clientY-snakeTouch.y;
+  if(Math.abs(dx)<20&&Math.abs(dy)<20) return;
+  if(Math.abs(dx)>Math.abs(dy)){
+    if(dx>0&&snake.dir.x!==-1) snake.nextDir={x:1,y:0}
+    else if(dx<0&&snake.dir.x!==1) snake.nextDir={x:-1,y:0}
+  }else{
+    if(dy>0&&snake.dir.y!==-1) snake.nextDir={x:0,y:1}
+    else if(dy<0&&snake.dir.y!==1) snake.nextDir={x:0,y:-1}
+  }
+},{passive:true});
 
 </script>
 </body>
