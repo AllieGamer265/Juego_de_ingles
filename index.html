@@ -332,6 +332,39 @@ h1 span{display:inline-block;animation:bounce 2s infinite}
 .snake-cell.body{background:#764ba2;border-radius:3px}
 .snake-cell.food{background:#ff6b6b;border-radius:50%}
 
+/* === Word Search === */
+.ws-area{display:flex;flex-direction:column;align-items:center;width:100%}
+.ws-grid{display:grid;gap:3px;margin:8px auto;max-width:360px;width:100%;touch-action:manipulation}
+.ws-cell{aspect-ratio:1;background:#faf5ff;border:2px solid #e0d0f5;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:clamp(0.8em,3vw,1.1em);font-weight:700;color:#5a2d82;cursor:pointer;transition:all 0.15s;user-select:none;text-transform:uppercase;touch-action:manipulation}
+.ws-cell:active{transform:scale(0.9);background:#f0e6ff}
+.ws-cell.selected{background:#d4edda;border-color:#28a745;color:#155724;transform:scale(1.05)}
+.ws-cell.found{background:#c8e6ff;border-color:#1976d2;color:#1565c0;pointer-events:none;opacity:0.85}
+.ws-cell.highlight{animation:wsPop 0.3s}
+@keyframes wsPop{0%{transform:scale(0.8)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+.ws-words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0;width:100%}
+.ws-word-item{background:#f8f4ff;border:2px solid #e0d0f5;border-radius:10px;padding:6px 12px;font-size:0.85em;font-weight:600;color:#5a2d82;display:flex;align-items:center;gap:6px;transition:all 0.3s}
+.ws-word-item.found{background:#d4edda;border-color:#28a745;color:#155724;opacity:0.6;text-decoration:line-through}
+.ws-word-item .ws-wemoji{font-size:1.2em}
+.ws-score{font-size:1.1em;font-weight:600;color:#5a2d82;text-align:center;margin:4px 0}
+.ws-hint{color:#888;font-size:0.85em;text-align:center;margin-bottom:4px}
+.ws-clear-btn{background:#f0e6ff;border:none;padding:8px 16px;border-radius:50px;font-size:0.85em;cursor:pointer;color:#5a2d82;font-weight:600;margin:4px 0;touch-action:manipulation;min-height:36px}
+.ws-clear-btn:active{transform:scale(0.95)}
+
+/* === Match Columns === */
+.mc-area{display:flex;flex-direction:column;align-items:center;width:100%}
+.mc-cols{display:flex;gap:10px;width:100%;max-width:400px;margin:8px 0;justify-content:center}
+.mc-col{flex:1;display:flex;flex-direction:column;gap:6px}
+.mc-col-title{text-align:center;font-size:0.8em;color:#888;font-weight:600;margin-bottom:2px}
+.mc-card{background:#f8f4ff;border:3px solid #e0d0f5;border-radius:12px;padding:10px 8px;font-size:clamp(0.75em,2.8vw,0.95em);font-weight:600;color:#5a2d82;cursor:pointer;transition:all 0.15s;touch-action:manipulation;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word}
+.mc-card:active{transform:scale(0.95)}
+.mc-card.selected{background:#d4edda;border-color:#28a745;color:#155724;transform:scale(1.03)}
+.mc-card.matched{background:#e8f5e9;border-color:#66bb6a;color:#2e7d32;pointer-events:none;opacity:0.5}
+.mc-card.wrong{animation:mcShake 0.4s;border-color:#dc3545;background:#f8d7da}
+@keyframes mcShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.mc-card:disabled{pointer-events:none;opacity:0.4}
+.mc-info{display:flex;justify-content:space-between;width:100%;max-width:400px;font-weight:600;color:#5a2d82;font-size:0.95em;margin:4px 0}
+.mc-streak{color:#ff8c00;font-size:0.85em}
+
 </style>
 </head>
 <body>
@@ -423,6 +456,16 @@ h1 span{display:inline-block;animation:bounce 2s infinite}
         <span class="icon">🔗</span>
         <span class="name">Cadena de Palabras</span>
         <span class="desc">Sigue la cadena</span>
+      </div>
+      <div class="menu-card" onclick="startWordSearch()">
+        <span class="icon">🔍</span>
+        <span class="name">Sopa de Letras</span>
+        <span class="desc">Encuentra palabras ocultas</span>
+      </div>
+      <div class="menu-card" onclick="startMatchCols()">
+        <span class="icon">🔗</span>
+        <span class="name">Relaciona</span>
+        <span class="desc">Conecta inglés-español</span>
       </div>
     </div>
     <div id="bonus-area" style="display:none;text-align:center;margin:8px 0">
@@ -770,6 +813,48 @@ h1 span{display:inline-block;animation:bounce 2s infinite}
       </div>
       <p style="color:#999;font-size:0.8em;margin-top:8px">🔄 Desliza o usa las flechas del teclado</p>
       <button class="btn-play" onclick="startBonusGame()" style="margin-top:10px" id="snake-restart">🔄 Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- WORD SEARCH -->
+  <div id="screen-wordsearch" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="showScreen('menu')">← Menú</button>
+      <span class="stars" id="ws-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🔍 Sopa de Letras</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="ws-score" id="ws-score">✅ 0 encontradas</div>
+      <div class="ws-hint" id="ws-hint">Toca las letras para formar una palabra</div>
+      <div class="ws-grid" id="ws-grid"></div>
+      <div class="ws-words" id="ws-words"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0">
+        <button class="ws-clear-btn" onclick="clearWsSelection()">🗑️ Limpiar</button>
+        <button class="btn-check" onclick="checkWsWord()" style="margin:0">✅ Revisar</button>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+        <button class="btn-play" onclick="startWordSearch()" style="margin:0">🔄 Nueva sopa</button>
+        <button class="btn-check" onclick="hintWordSearch()" style="margin:0;background:linear-gradient(135deg,#ffd700,#ff8c00)">💡 Pista</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH COLUMNS -->
+  <div id="screen-match" class="screen">
+    <div class="top-bar">
+      <button class="btn-back" onclick="quitMatchCols()">← Salir</button>
+      <span class="stars" id="mc-stars">⭐ 0</span>
+    </div>
+    <h2 style="text-align:center;color:#5a2d82">🔗 Relaciona Columnas</h2>
+    <div class="screen-scroll" style="display:flex;flex-direction:column;align-items:center">
+      <div class="mc-info">
+        <span id="mc-progress">0 / 8</span>
+        <span class="mc-streak" id="mc-streak">🔥 0</span>
+        <span id="mc-score">✅ 0</span>
+      </div>
+      <p style="color:#999;font-size:0.85em;text-align:center">Toca una palabra en inglés, luego su traducción</p>
+      <div class="mc-cols" id="mc-cols"></div>
+      <button class="btn-play" onclick="startMatchCols()" style="margin-top:8px">🔄 Nueva ronda</button>
     </div>
   </div>
 
@@ -2864,6 +2949,8 @@ updateStars();
 let bar=document.getElementById('menu-stars');
 let total=Math.min(stars,20);
 for(let i=0;i<20;i++){let s=document.createElement('span');s.className='star'+(i<total?' active':'');s.textContent='⭐';bar.appendChild(s)}
+let ba=document.getElementById('bonus-area');
+if(ba) ba.style.display=stars>=20?'block':'none';
 
 // Typing enter listener
 document.getElementById('ty-input').addEventListener('keydown',checkTyping);
@@ -2974,6 +3061,242 @@ document.addEventListener('touchend',function(e){
     else if(dy<0&&snake.dir.y!==1) snake.nextDir={x:0,y:-1}
   }
 },{passive:true});
+
+// ========== WORD SEARCH (Sopa de Letras) ==========
+let ws = {grid:[],words:[],found:[],selected:[],size:10,score:0,status:'idle',wordLocs:[]};
+
+function startWordSearch(){
+  let cats=Object.keys(VOCAB);
+  let cat=cats[Math.floor(Math.random()*cats.length)];
+  let pool=VOCAB[cat].sort(()=>Math.random()-0.5);
+  let wordCount=Math.min(6,pool.length);
+  ws.words=pool.slice(0,wordCount);
+  ws.found=[]; ws.selected=[]; ws.score=0; ws.status='playing';
+  ws.size=10; ws.wordLocs=[];
+  document.getElementById('ws-score').textContent='✅ 0 encontradas';
+  showScreen('wordsearch');
+  buildWsGrid();
+  renderWsGrid();
+  renderWsWords();
+}
+
+function buildWsGrid(){
+  let size=ws.size, grid=[];
+  for(let r=0;r<size;r++){grid[r]=[];for(let c=0;c<size;c++)grid[r][c]=''}
+  const dirs=[
+    {dr:0,dc:1},{dr:1,dc:0},{dr:1,dc:1},
+    {dr:0,dc:-1},{dr:-1,dc:0},{dr:-1,dc:-1},
+    {dr:1,dc:-1},{dr:-1,dc:1}
+  ];
+  ws.wordLocs=[];
+  ws.words.forEach(w=>{
+    let word=w.en.toLowerCase().replace(/\s/g,'');
+    let placed=false;
+    for(let a=0;a<200&&!placed;a++){
+      let dir=dirs[Math.floor(Math.random()*dirs.length)];
+      let sr=Math.floor(Math.random()*size), sc=Math.floor(Math.random()*size);
+      let er=sr+dir.dr*(word.length-1), ec=sc+dir.dc*(word.length-1);
+      if(er<0||er>=size||ec<0||ec>=size) continue;
+      let ok=true;
+      for(let i=0;i<word.length;i++){
+        let r=sr+dir.dr*i, c=sc+dir.dc*i;
+        if(grid[r][c]!==''&&grid[r][c]!==word[i]){ok=false;break}
+      }
+      if(!ok) continue;
+      let cells=[];
+      for(let i=0;i<word.length;i++){
+        let r=sr+dir.dr*i, c=sc+dir.dc*i;
+        grid[r][c]=word[i]; cells.push({r,c});
+      }
+      ws.wordLocs.push({word:word,en:w.en,es:w.es,emoji:w.emoji,cells:cells});
+      placed=true;
+    }
+  });
+  let letters='abcdefghijklmnopqrstuvwxyz';
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++)
+    if(grid[r][c]==='') grid[r][c]=letters[Math.floor(Math.random()*26)];
+  ws.grid=grid;
+}
+
+function renderWsGrid(){
+  let cont=document.getElementById('ws-grid');
+  cont.style.gridTemplateColumns='repeat('+ws.size+',1fr)';
+  cont.innerHTML='';
+  ws.grid.forEach((row,r)=>{
+    row.forEach((ch,c)=>{
+      let cell=document.createElement('div'); cell.className='ws-cell';
+      cell.textContent=ch.toUpperCase();
+      cell.dataset.r=r; cell.dataset.c=c;
+      let found=false;
+      ws.found.forEach(f=>{f.cells.forEach(cellPos=>{if(cellPos.r===r&&cellPos.c===c)found=true})});
+      if(found) cell.classList.add('found');
+      let sel=false;
+      ws.selected.forEach(s=>{if(s.r===r&&s.c===c)sel=true});
+      if(sel&&!found) cell.classList.add('selected');
+      cell.onclick=()=>toggleWsCell(r,c);
+      cont.appendChild(cell);
+    });
+  });
+}
+
+function renderWsWords(){
+  let cont=document.getElementById('ws-words'); cont.innerHTML='';
+  ws.words.forEach(w=>{
+    let item=document.createElement('span'); item.className='ws-word-item';
+    let found=ws.found.some(f=>f.en===w.en);
+    if(found) item.classList.add('found');
+    item.innerHTML='<span class="ws-wemoji">'+w.emoji+'</span> '+w.es+' → <strong>'+w.en+'</strong>';
+    cont.appendChild(item);
+  });
+}
+
+function toggleWsCell(r,c){
+  if(ws.status!=='playing') return;
+  let found=false;
+  ws.found.forEach(f=>{f.cells.forEach(cellPos=>{if(cellPos.r===r&&cellPos.c===c)found=true})});
+  if(found) return;
+  let idx=ws.selected.findIndex(s=>s.r===r&&s.c===c);
+  if(idx>=0) ws.selected.splice(idx,1);
+  else ws.selected.push({r,c});
+  renderWsGrid();
+}
+
+function clearWsSelection(){
+  ws.selected=[]; renderWsGrid();
+}
+
+function checkWsWord(){
+  if(ws.status!=='playing'||!ws.selected.length) return;
+  let selectedWord=ws.selected.map(s=>ws.grid[s.r][s.c]).join('').toLowerCase();
+  let match=ws.wordLocs.find(w=>w.word===selectedWord&&!ws.found.some(f=>f.en===w.en));
+  if(!match) match=ws.wordLocs.find(w=>[...w.word].reverse().join('')===selectedWord&&!ws.found.some(f=>f.en===w.en));
+  if(match){
+    ws.found.push(match);
+    ws.score++;
+    document.getElementById('ws-score').textContent='✅ '+ws.score+' encontradas';
+    ws.selected=[];
+    renderWsGrid(); renderWsWords();
+    addStars(1,'ws-stars');
+    if(ws.found.length===ws.words.length){
+      ws.status='done';
+      let earn=Math.max(2,ws.words.length);
+      showFeedback('🎉','¡Sopa completa!','Encontraste todas las palabras +'+earn+'⭐',null);
+      addStars(earn,'ws-stars');
+    }else showFeedback('🎉','¡Encontrada!','+1⭐',null);
+  }else{
+    showFeedback('😊','No es una palabra','Las letras no forman una palabra de la lista',()=>{});
+    ws.selected=[]; renderWsGrid();
+  }
+}
+
+function hintWordSearch(){
+  if(ws.status!=='playing') return;
+  let unfound=ws.wordLocs.filter(w=>!ws.found.some(f=>f.en===w.en));
+  if(!unfound.length){showFeedback('😅','Ya encontraste todas','',null);return}
+  let target=unfound[Math.floor(Math.random()*unfound.length)];
+  let cell=target.cells[0];
+  if(ws.selected.length) ws.selected=[];
+  ws.selected.push(cell);
+  renderWsGrid();
+  showFeedback('💡','Pista: '+target.es+' ('+target.emoji+')','Busca: '+target.en,null);
+}
+
+function quitWordSearch(){showScreen('menu')}
+
+// ========== MATCH COLUMNS (Relaciona) ==========
+let mc = {left:[],right:[],selected:null,matched:0,total:8,score:0,streak:0,status:'idle',locked:false};
+
+function startMatchCols(){
+  let cats=Object.keys(VOCAB);
+  let cat=cats[Math.floor(Math.random()*cats.length)];
+  let pool=VOCAB[cat].sort(()=>Math.random()-0.5);
+  let count=Math.min(mc.total,pool.length);
+  mc.total=count;
+  let pairs=pool.slice(0,count);
+  mc.left=pairs.map(p=>({id:p.en,text:p.en,emoji:p.emoji,paired:false}));
+  mc.right=pairs.map(p=>({id:p.en,text:p.es,paired:false}));
+  mc.right.sort(()=>Math.random()-0.5);
+  mc.selected=null; mc.matched=0; mc.score=0; mc.streak=0;
+  mc.status='playing'; mc.locked=false;
+  document.getElementById('mc-progress').textContent='0 / '+mc.total;
+  document.getElementById('mc-score').textContent='✅ 0';
+  document.getElementById('mc-streak').textContent='🔥 0';
+  showScreen('match');
+  renderMatchCols();
+}
+
+function renderMatchCols(){
+  let cont=document.getElementById('mc-cols'); cont.innerHTML='';
+  let leftCol=document.createElement('div'); leftCol.className='mc-col';
+  let leftTitle=document.createElement('div'); leftTitle.className='mc-col-title'; leftTitle.textContent='🇬🇧 English';
+  leftCol.appendChild(leftTitle);
+  mc.left.forEach((item,i)=>{
+    if(item.paired) return;
+    let card=document.createElement('div'); card.className='mc-card';
+    if(mc.selected&&mc.selected.side==='left'&&mc.selected.idx===i) card.classList.add('selected');
+    card.textContent=item.text;
+    card.onclick=()=>pickMcLeft(i);
+    leftCol.appendChild(card);
+  });
+  cont.appendChild(leftCol);
+  let rightCol=document.createElement('div'); rightCol.className='mc-col';
+  let rightTitle=document.createElement('div'); rightTitle.className='mc-col-title'; rightTitle.textContent='🇪🇸 Español';
+  rightCol.appendChild(rightTitle);
+  mc.right.forEach((item,i)=>{
+    if(item.paired) return;
+    let card=document.createElement('div'); card.className='mc-card';
+    if(mc.selected&&mc.selected.side==='right'&&mc.selected.idx===i) card.classList.add('selected');
+    card.textContent=item.text;
+    card.onclick=()=>pickMcRight(i);
+    rightCol.appendChild(card);
+  });
+  cont.appendChild(rightCol);
+}
+
+function pickMcLeft(idx){
+  if(mc.locked||mc.status!=='playing') return;
+  mc.selected={side:'left',idx:idx};
+  renderMatchCols();
+}
+
+function pickMcRight(idx){
+  if(mc.locked||mc.status!=='playing') return;
+  if(!mc.selected||mc.selected.side!=='left'){showFeedback('👈','Primero elige una palabra','Toca una palabra en inglés primero',null);return}
+  let leftItem=mc.left[mc.selected.idx];
+  let rightItem=mc.right[idx];
+  mc.locked=true;
+  if(leftItem.id===rightItem.id){
+    leftItem.paired=true; rightItem.paired=true;
+    mc.matched++; mc.score++; mc.streak++;
+    document.getElementById('mc-progress').textContent=mc.matched+' / '+mc.total;
+    document.getElementById('mc-score').textContent='✅ '+mc.score;
+    document.getElementById('mc-streak').textContent='🔥 '+mc.streak;
+    mc.selected=null;
+    renderMatchCols();
+    addStars(1,'mc-stars');
+    if(mc.streak>1&&mc.streak%3===0) addStars(2,'mc-stars');
+    if(mc.matched>=mc.total){
+      mc.status='done';
+      let earn=Math.max(2,Math.floor(mc.score/2)+Math.floor(mc.streak/3));
+      showFeedback('🎉','¡Todos emparejados!','+'+earn+'⭐',null);
+      addStars(earn,'mc-stars');
+    }else showFeedback('🎉','¡Correcto!','+1⭐'+(mc.streak>1?' 🔥x'+mc.streak:''),()=>{});
+    mc.locked=false;
+  }else{
+    mc.streak=0;
+    document.getElementById('mc-streak').textContent='🔥 0';
+    let cards=document.querySelectorAll('.mc-card');
+    cards.forEach(c=>{if(c.textContent.trim()===rightItem.text)c.classList.add('wrong')});
+    setTimeout(()=>{
+      cards.forEach(c=>c.classList.remove('wrong'));
+      mc.selected=null; mc.locked=false;
+      renderMatchCols();
+    },500);
+    showFeedback('😊','No es correcto','Sigue intentando',null);
+  }
+}
+
+function quitMatchCols(){showScreen('menu')}
 
 </script>
 </body>
